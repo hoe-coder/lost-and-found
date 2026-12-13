@@ -1,60 +1,73 @@
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Link } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { memo, useMemo } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View, type ListRenderItemInfo } from 'react-native';
+import { LoadNotice } from '../../components/LoadNotice';
 import { useInboxThreads } from '../../state/ItemActivity';
 import { useItemReports } from '../../state/ItemReports';
-import { getAccentColors } from '../../theme/colors';
+import { useThemeColors } from '../../theme/colors';
 import { getItemById } from '../../utils';
 
+type InboxRowData = { itemId: string; title: string; preview: string };
+
+const threadKey = (thread: InboxRowData) => thread.itemId;
+
+const InboxRow = memo(function InboxRow({ itemId, title, preview }: InboxRowData) {
+  const { accent, text: textColor, textMuted: muted, surface } = useThemeColors();
+
+  return (
+    <Link href={{ pathname: '/messages/[id]', params: { id: itemId } }} push asChild>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={'Open conversation about ' + title}
+        style={StyleSheet.flatten([styles.thread, { backgroundColor: surface }])}
+      >
+        <Ionicons name="chatbubble-outline" size={22} color={accent} accessible={false} />
+        <View style={styles.summary}>
+          <Text numberOfLines={1} style={[styles.itemTitle, { color: textColor }]}>{title}</Text>
+          <Text numberOfLines={1} style={{ color: muted }}>{preview}</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={17} color={muted} accessible={false} />
+      </Pressable>
+    </Link>
+  );
+});
+
+function renderThread({ item }: ListRenderItemInfo<InboxRowData>) {
+  return <InboxRow {...item} />;
+}
+
 export default function InboxPage() {
-  const threads = useInboxThreads();
+  const { threads, loadStatus, retryLoad } = useInboxThreads();
   const { reports } = useItemReports();
-  const dark = useColorScheme() === 'dark';
-  const { accent } = getAccentColors(dark);
-  const textColor = dark ? '#F1F5F9' : '#0F172A';
-  const muted = dark ? '#CBD5E1' : '#475569';
+  const { accent, text: textColor, textMuted: muted, border } = useThemeColors();
+  const rows = useMemo(() => threads.map(({ itemId, latest }) => {
+    const report = reports.find((item) => item.id === itemId) ?? getItemById(itemId);
+    return { itemId, title: report?.title ?? 'Item conversation', preview: latest.body };
+  }), [threads, reports]);
 
   return (
     <FlatList
-      data={threads}
-      keyExtractor={(thread) => thread.itemId}
+      data={rows}
+      keyExtractor={threadKey}
       contentContainerStyle={styles.content}
       ListHeaderComponent={
         <View style={styles.header}>
           <Text accessibilityRole="header" style={[styles.title, { color: textColor }]}>Inbox</Text>
-          <Text style={{ color: muted }}>Return messages saved in this demo session.</Text>
+          <Text style={{ color: muted }}>Return messages are saved on this device.</Text>
+          <LoadNotice resource="saved activity" status={loadStatus} onRetry={retryLoad} />
         </View>
       }
-      ListEmptyComponent={
-        <View style={[styles.empty, { borderColor: dark ? '#334155' : '#CBD5E1' }]}>
+      ListEmptyComponent={loadStatus === 'ready' ? (
+        <View style={[styles.empty, { borderColor: border }]}>
           <Ionicons name="chatbubbles-outline" color={accent} size={28} accessible={false} />
           <Text style={[styles.itemTitle, { color: textColor }]}>No conversations yet</Text>
           <Text style={[styles.emptyText, { color: muted }]}>
             Save a return message from an item to start a conversation here.
           </Text>
         </View>
-      }
-      renderItem={({ item: thread }) => {
-        const report = reports.find((item) => item.id === thread.itemId) ?? getItemById(thread.itemId);
-        const title = report?.title ?? 'Item conversation';
-
-        return (
-          <Link href={{ pathname: '/messages/[id]', params: { id: thread.itemId } }} push asChild>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={'Open conversation about ' + title}
-              style={StyleSheet.flatten([styles.thread, { backgroundColor: dark ? '#1E293B' : '#FFFFFF' }])}
-            >
-              <Ionicons name="chatbubble-outline" size={22} color={accent} accessible={false} />
-              <View style={styles.summary}>
-                <Text numberOfLines={1} style={[styles.itemTitle, { color: textColor }]}>{title}</Text>
-                <Text numberOfLines={1} style={{ color: muted }}>{thread.latest.body}</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={17} color={muted} accessible={false} />
-            </Pressable>
-          </Link>
-        );
-      }}
+      ) : undefined}
+      renderItem={renderThread}
     />
   );
 }

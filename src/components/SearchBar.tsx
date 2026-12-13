@@ -1,5 +1,5 @@
-import { brandAccent, brandAccentOnDark } from '../theme/colors';
-import { StyleSheet, TextInput, View, useColorScheme } from 'react-native';
+import { useThemeColors } from '../theme/colors';
+import { StyleSheet, TextInput, View } from 'react-native';
 
 type SearchBarProps = {
   action?: () => void;
@@ -9,16 +9,15 @@ type SearchBarProps = {
 };
 
 export function SearchBar({ action, placeholder, value, onChangeText }: SearchBarProps) {
-  const dark = useColorScheme() === 'dark';
-  const hintColor = dark ? '#A3A3A3' : '#475569';
+  const { text, textMuted: hintColor, inputBackground, border, accent } = useThemeColors();
 
   return (
     <View
       style={[
         styles.field,
         {
-          backgroundColor: dark ? '#202020' : '#FFFFFF',
-          borderColor: dark ? '#454545' : '#CBD5E1',
+          backgroundColor: inputBackground,
+          borderColor: border,
         },
       ]}
     >
@@ -30,7 +29,7 @@ export function SearchBar({ action, placeholder, value, onChangeText }: SearchBa
         accessibilityLabel={placeholder}
         placeholder={placeholder}
         placeholderTextColor={hintColor}
-        selectionColor={dark ? brandAccentOnDark : brandAccent}
+        selectionColor={accent}
         value={value}
         onChangeText={onChangeText}
         onSubmitEditing={action}
@@ -38,7 +37,7 @@ export function SearchBar({ action, placeholder, value, onChangeText }: SearchBa
         autoCapitalize="none"
         autoCorrect={false}
         clearButtonMode="while-editing"
-        style={[styles.input, { color: dark ? '#F1F5F9' : '#0F172A' }]}
+        style={[styles.input, { color: text }]}
       />
     </View>
   );

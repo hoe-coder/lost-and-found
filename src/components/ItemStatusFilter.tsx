@@ -1,5 +1,5 @@
-import { getAccentColors } from '../theme/colors';
-import { Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { useThemeColors } from '../theme/colors';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 const options = [
   { value: 'lost', label: 'Lost' },
@@ -16,14 +16,13 @@ type ItemStatusFilterProps = {
 };
 
 export function ItemStatusFilter({ value, counts, onChange }: ItemStatusFilterProps) {
-  const dark = useColorScheme() === 'dark';
-  const { accent, onAccent } = getAccentColors(dark);
+  const { accent, onAccent, surfaceAlt, text, textMuted } = useThemeColors();
 
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel="Item status"
-      style={[styles.track, { backgroundColor: dark ? '#202020' : '#E2E8F0' }]}
+      style={[styles.track, { backgroundColor: surfaceAlt }]}
     >
       {options.map((option) => {
         const selected = value === option.value;
@@ -45,12 +44,12 @@ export function ItemStatusFilter({ value, counts, onChange }: ItemStatusFilterPr
             <Text
               style={[
                 styles.label,
-                { color: selected ? onAccent : dark ? '#C4C4C4' : '#334155' },
+                { color: selected ? onAccent : text },
                 selected && styles.selectedLabel,
               ]}
             >
               {option.label}{' '}
-              <Text style={{ color: selected ? onAccent : dark ? '#A3A3A3' : '#475569' }}>
+              <Text style={{ color: selected ? onAccent : textMuted }}>
                 {count}
               </Text>
             </Text>

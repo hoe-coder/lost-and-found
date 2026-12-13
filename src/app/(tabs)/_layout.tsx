@@ -1,9 +1,9 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { useColorScheme } from 'react-native';
 import { BottomNavigation } from '../../layout/BottomNavigation';
+import { useThemeColors } from '../../theme/colors';
 
 export default function MainTabs() {
-  const backgroundColor = useColorScheme() === 'dark' ? '#0F172A' : '#F8FAFC';
+  const { background: backgroundColor } = useThemeColors();
 
   return (
     <Tabs

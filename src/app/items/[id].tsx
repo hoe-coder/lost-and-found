@@ -1,8 +1,7 @@
-import { getAccentColors } from '../../theme/colors';
+import { useThemeColors } from '../../theme/colors';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   Image,
   KeyboardAvoidingView,
@@ -14,10 +13,10 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ItemAction } from '../../components/ItemAction';
+import { LoadNotice } from '../../components/LoadNotice';
 import { useItemReports } from '../../state/ItemReports';
 import { useItemActivity } from '../../state/ItemActivity';
 import { getItemById, type ItemReport } from '../../utils';
@@ -25,8 +24,8 @@ import { getItemById, type ItemReport } from '../../utils';
 export default function ItemDetailPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const dark = useColorScheme() === 'dark';
-  const { reports, loading } = useItemReports();
+  const { background, text } = useThemeColors();
+  const { reports, loadStatus, retryLoad } = useItemReports();
   const item = typeof id === 'string'
     ? reports.find((report) => report.id === id) ?? getItemById(id)
     : undefined;
@@ -36,38 +35,36 @@ export default function ItemDetailPage() {
     else router.replace('/');
   }
 
-  if (!item && loading) {
-    return (
-      <SafeAreaView style={[styles.empty, { backgroundColor: dark ? '#141414' : '#F8FAFC' }]}>
-        <ActivityIndicator accessibilityLabel="Loading report" color={getAccentColors(dark).accent} />
-      </SafeAreaView>
-    );
-  }
-
   if (!item) {
     return (
-      <SafeAreaView style={[styles.empty, { backgroundColor: dark ? '#141414' : '#F8FAFC' }]}>
-        <Text accessibilityRole="header" style={[styles.title, { color: dark ? '#FFFFFF' : '#0F172A' }]}>
-          Item not found
-        </Text>
+      <SafeAreaView style={[styles.empty, { backgroundColor: background }]}>
+        {loadStatus === 'ready' ? (
+          <Text accessibilityRole="header" style={[styles.title, { color: text }]}>
+            Item not found
+          </Text>
+        ) : <LoadNotice resource="saved reports" status={loadStatus} onRetry={retryLoad} />}
         <ItemAction label="Back to items" symbol="‹" onPress={goBack} />
       </SafeAreaView>
     );
   }
 
-  return <ItemDetail key={item.id} item={item} dark={dark} goBack={goBack} />;
+  return <ItemDetail key={item.id} item={item} goBack={goBack} />;
 }
 
-function ItemDetail({ item, dark, goBack }: { item: ItemReport; dark: boolean; goBack: () => void }) {
-  const { activity, toggleFavorite, markReported, saveClaim } = useItemActivity(item.id);
+function ItemDetail({ item, goBack }: { item: ItemReport; goBack: () => void }) {
+  const { activity, loadStatus, retryLoad, toggleFavorite, markReported, saveClaim } = useItemActivity(item.id);
   const [editingMessage, setEditingMessage] = useState(false);
   const [message, setMessage] = useState('');
-  const { accent, onAccent } = getAccentColors(dark);
-  const text = dark ? '#F8FAFC' : '#0F172A';
-  const muted = dark ? '#B8B8B8' : '#475569';
-  const border = dark ? '#424242' : '#CBD5E1';
-  const surface = dark ? '#202020' : '#FFFFFF';
-  const savedMessage = activity.claimMessage;
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const savingRef = useRef(false);
+  const {
+    accent, onAccent, background, surface, surfaceAlt, inputBackground, border, danger,
+    text, textMuted: muted,
+  } = useThemeColors();
+  const savedMessage = activity.returnRequest?.body;
+  const activityDisabled = loadStatus !== 'ready' || saving;
+  const messageDisabled = activityDisabled || (editingMessage && !message.trim());
   const actionLabel = item.status === 'Lost' ? 'I found this' : 'This is mine';
   const postedAt = new Date(item.createdAt).toLocaleString(undefined, {
     weekday: 'short', year: 'numeric', month: 'short', day: 'numeric',
@@ -82,25 +79,62 @@ function ItemDetail({ item, dark, goBack }: { item: ItemReport; dark: boolean; g
     }
   }
 
+  async function saveActivity(action: () => Promise<void>) {
+    if (loadStatus !== 'ready' || savingRef.current) return false;
+    savingRef.current = true;
+    setSaving(true);
+    setSaveError('');
+    try {
+      await action();
+      return true;
+    } catch {
+      setSaveError('Could not save your activity. Try again.');
+      return false;
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  }
+
   function reportItem() {
     if (activity.reported) {
-      Alert.alert('Report saved', 'This report is stored in the demo session.');
+      const saved = 'This item report is saved on this device.';
+      if (Platform.OS === 'web') window.alert(saved);
+      else Alert.alert('Report saved', saved);
       return;
     }
-    Alert.alert('Report this item?', 'The report will be saved in this demo session.', [
+
+    const message = 'The item report will be saved on this device.';
+    const confirmReport = () => { void saveActivity(markReported); };
+    if (Platform.OS === 'web') {
+      if (window.confirm('Report this item? ' + message)) confirmReport();
+      return;
+    }
+
+    Alert.alert('Report this item?', message, [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Report', style: 'destructive', onPress: markReported },
+      { text: 'Report', style: 'destructive', onPress: confirmReport },
     ]);
+  }
+
+  async function editOrSaveMessage() {
+    if (messageDisabled) return;
+    if (!editingMessage) {
+      setMessage(savedMessage ?? '');
+      setEditingMessage(true);
+      return;
+    }
+    if (await saveActivity(() => saveClaim(message))) setEditingMessage(false);
   }
 
   return (
     <KeyboardAvoidingView
-      style={[styles.screen, { backgroundColor: dark ? '#141414' : '#F8FAFC' }]}
+      style={[styles.screen, { backgroundColor: background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <SafeAreaView style={styles.screen}>
         <ScrollView keyboardShouldPersistTaps="handled" style={styles.screen}>
-          <View style={styles.hero}>
+          <View style={[styles.hero, { backgroundColor: surfaceAlt }]}>
             {item.image ? (
               <Image
                 source={{ uri: item.image }}
@@ -110,7 +144,7 @@ function ItemDetail({ item, dark, goBack }: { item: ItemReport; dark: boolean; g
                 accessible
               />
             ) : (
-              <Text style={styles.noPhoto}>No photo</Text>
+              <Text style={[styles.noPhoto, { color: muted }]}>No photo</Text>
             )}
             <View style={styles.toolbar}>
               <ItemAction label="Back to items" symbol="‹" onPress={goBack} />
@@ -119,13 +153,15 @@ function ItemDetail({ item, dark, goBack }: { item: ItemReport; dark: boolean; g
                   label={activity.favorite ? 'Remove from favorites' : 'Add to favorites'}
                   symbol={activity.favorite ? '♥' : '♡'}
                   active={!!activity.favorite}
-                  onPress={toggleFavorite}
+                  disabled={activityDisabled}
+                  onPress={() => { void saveActivity(toggleFavorite); }}
                 />
                 <ItemAction label="Share item" symbol="↗" onPress={shareItem} />
                 <ItemAction
                   label={activity.reported ? 'Report saved' : 'Report item'}
                   symbol="⚑"
                   active={!!activity.reported}
+                  disabled={activityDisabled}
                   onPress={reportItem}
                 />
               </View>
@@ -154,51 +190,46 @@ function ItemDetail({ item, dark, goBack }: { item: ItemReport; dark: boolean; g
             </View>
 
             <Text style={[styles.note, { color: muted, borderColor: border }]}>
-              {savedMessage ? 'Message saved for this demo session.' : 'Messages stay in this demo session.'}
+              {savedMessage ? 'Return message saved on this device.' : 'Return messages are saved on this device.'}
             </Text>
           </View>
         </ScrollView>
 
         <View style={[styles.footer, { borderColor: border }]}>
+          <LoadNotice resource="saved activity" status={loadStatus} onRetry={retryLoad} />
+          {!!saveError && <Text accessibilityRole="alert" style={{ color: danger }}>{saveError}</Text>}
           {editingMessage && (
             <View style={styles.description}>
               <Text style={[styles.eyebrow, { color: muted }]}>Message</Text>
               <TextInput
                 accessibilityLabel="Claim message"
+                editable={!saving}
                 placeholder="Add details about the item"
                 placeholderTextColor={muted}
                 value={message}
                 onChangeText={setMessage}
                 multiline
                 autoFocus
-                style={[styles.input, { color: text, borderColor: border, backgroundColor: surface }]}
+                style={[styles.input, { color: text, borderColor: border, backgroundColor: inputBackground }]}
               />
             </View>
           )}
           <View style={styles.footerActions}>
             {editingMessage && (
-              <Pressable accessibilityRole="button" onPress={() => setEditingMessage(false)} style={styles.cancel}>
+              <Pressable accessibilityRole="button" disabled={saving} onPress={() => setEditingMessage(false)} style={styles.cancel}>
                 <Text style={[styles.buttonLabel, { color: text }]}>Cancel</Text>
               </Pressable>
             )}
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ disabled: editingMessage && !message.trim() }}
-              disabled={editingMessage && !message.trim()}
+              accessibilityState={{ disabled: messageDisabled, busy: saving }}
+              disabled={messageDisabled}
               style={[
                 styles.primary,
                 { backgroundColor: accent },
-                editingMessage && !message.trim() && styles.disabled,
+                messageDisabled && styles.disabled,
               ]}
-              onPress={() => {
-                if (editingMessage) {
-                  saveClaim(message.trim());
-                  setEditingMessage(false);
-                } else {
-                  setMessage(savedMessage ?? '');
-                  setEditingMessage(true);
-                }
-              }}
+              onPress={editOrSaveMessage}
             >
               <Text style={[styles.buttonLabel, { color: onAccent }]}>
                 {editingMessage ? 'Save message' : savedMessage ? 'Edit message' : actionLabel}
@@ -214,8 +245,8 @@ function ItemDetail({ item, dark, goBack }: { item: ItemReport; dark: boolean; g
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   empty: { flex: 1, padding: 24, gap: 20 },
-  hero: { aspectRatio: 1.45, justifyContent: 'center', alignItems: 'center', backgroundColor: '#DEE7EB' },
-  noPhoto: { color: '#475569', fontSize: 15 },
+  hero: { aspectRatio: 1.45, justifyContent: 'center', alignItems: 'center' },
+  noPhoto: { fontSize: 15 },
   heroImage: { width: '100%', height: '100%' },
   toolbar: {
     position: 'absolute', top: 12, start: 12, end: 12,

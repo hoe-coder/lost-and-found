@@ -1,57 +1,90 @@
-import { Stack, useSegments } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useSegments, type ErrorBoundaryProps } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { StyleSheet, View, useColorScheme } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { RetryNotice } from '../components/LoadNotice';
 import { UserInfo } from '../components/UserInfo';
 import { HeaderBar } from '../layout/HeaderBar';
 import { ItemReportsProvider } from '../state/ItemReports';
 import { ItemActivityProvider } from '../state/ItemActivity';
 import { currentUser } from '../state/currentUser';
 import { UserProfileProvider, useUserProfile } from '../state/UserProfile';
+import { AppThemeProvider, useThemePreference } from '../theme/AppThemeProvider';
+import { themeColors, ThemeColorsContext, useThemeColors } from '../theme/colors';
 
-export default function RootLayout() {
-  const [section] = useSegments();
-  const showHeader = section !== 'items' && section !== 'messages' && section !== 'profile';
-  const dark = useColorScheme() === 'dark';
-  const backgroundColor = dark ? '#0F172A' : '#F8FAFC';
+void SplashScreen.preventAutoHideAsync();
+
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  const colors = useColorScheme() === 'dark' ? themeColors.dark : themeColors.light;
 
   return (
-    <ItemActivityProvider>
-      <ItemReportsProvider>
-        <UserProfileProvider>
-          <SafeAreaProvider>
-            <StatusBar style={dark ? "light" : "dark"} />
+    <ThemeColorsContext.Provider value={colors}>
+      <SafeAreaProvider>
+        <SafeAreaView style={[styles.fallback, { backgroundColor: colors.background }]}>
+          <RetryNotice message="This screen couldn’t be displayed." onRetry={retry} />
+        </SafeAreaView>
+      </SafeAreaProvider>
+    </ThemeColorsContext.Provider>
+  );
+}
 
-            <View style={[styles.fill, { backgroundColor }]}>
-              {showHeader && (
-                <HeaderBar
-                  title="Lost&Found"
-                  action={<HeaderProfile />}
-                />
-              )}
+export default function RootLayout() {
+  return (
+    <AppThemeProvider>
+      <ItemActivityProvider>
+        <ItemReportsProvider>
+          <UserProfileProvider>
+            <AppNavigation />
+          </UserProfileProvider>
+        </ItemReportsProvider>
+      </ItemActivityProvider>
+    </AppThemeProvider>
+  );
+}
 
-              <View style={styles.fill}>
-                <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor } }} />
-              </View>
-            </View>
-          </SafeAreaProvider>
-        </UserProfileProvider>
-      </ItemReportsProvider>
-    </ItemActivityProvider>
+function AppNavigation() {
+  const [section] = useSegments();
+  const showHeader = section !== 'items' && section !== 'messages' && section !== 'profile';
+  const { scheme, background: backgroundColor } = useThemeColors();
+  const { restoring } = useThemePreference();
+
+  useEffect(() => {
+    if (!restoring) SplashScreen.hide();
+  }, [restoring]);
+
+  if (restoring) return null;
+
+  return (
+    <SafeAreaProvider>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+
+      <View style={[styles.fill, { backgroundColor }]}>
+        {showHeader && <HeaderBar title="Lost&Found" action={<HeaderProfile />} />}
+
+        <View style={styles.fill}>
+          <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor } }} />
+          </ThemeProvider>
+        </View>
+      </View>
+    </SafeAreaProvider>
   );
 }
 
 function HeaderProfile() {
-  const { displayName } = useUserProfile();
+  const { displayName, loadStatus } = useUserProfile();
 
   return (
     <View style={styles.profile}>
-      <UserInfo firstName={displayName} image={currentUser.avatar} />
+      <UserInfo firstName={loadStatus === 'ready' ? displayName : undefined} image={currentUser.avatar} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  fallback: { flex: 1, justifyContent: 'center', padding: 24 },
   profile: { flexDirection: 'row', alignItems: 'center', maxWidth: '65%' },
 });

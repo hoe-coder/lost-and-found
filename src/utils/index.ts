@@ -8,6 +8,11 @@ export type FoundItem = Item;
 export type LostItem = Item;
 export type ItemReport = Item & { status: 'Lost' | 'Found' };
 
+export const seedReports: readonly ItemReport[] = [
+  ...lostItems.map<ItemReport>((item) => ({ ...item, status: 'Lost' })),
+  ...foundItems.map<ItemReport>((item) => ({ ...item, status: 'Found' })),
+];
+
 export type ItemFilters = {
   category?: string;
   query?: string;
@@ -32,14 +37,8 @@ export function getLostItems(filters?: ItemFilters): LostItem[] {
 }
 
 export function getReportsByUserId(userId: string, localReports: readonly ItemReport[]): ItemReport[] {
-  const lost = lostItems
+  return [...localReports, ...seedReports]
     .filter((item) => item.userId === userId)
-    .map<ItemReport>((item) => ({ ...item, status: 'Lost' }));
-  const found = foundItems
-    .filter((item) => item.userId === userId)
-    .map<ItemReport>((item) => ({ ...item, status: 'Found' }));
-
-  return [...localReports.filter((item) => item.userId === userId), ...lost, ...found]
     .sort((first, second) => second.createdAt.localeCompare(first.createdAt));
 }
 

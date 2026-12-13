@@ -1,9 +1,9 @@
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { getAccentColors } from '../theme/colors';
+import { useThemeColors } from '../theme/colors';
 
 const entries = [
   { name: 'index', label: 'Home', accessibilityLabel: 'Home feed', icon: 'home-outline', activeIcon: 'home' },
@@ -15,16 +15,14 @@ const entries = [
 
 export function BottomNavigation({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const router = useRouter();
-  const dark = useColorScheme() === 'dark';
-  const { accent, onAccent } = getAccentColors(dark);
-  const inactive = dark ? '#CBD5E1' : '#475569';
+  const { accent, onAccent, textMuted, surface, border } = useThemeColors();
 
   return (
     <SafeAreaView
       edges={['bottom', 'left', 'right']}
       style={[styles.bar, {
-        backgroundColor: dark ? '#0F172A' : '#FFFFFF',
-        borderTopColor: dark ? '#334155' : '#E2E8F0',
+        backgroundColor: surface,
+        borderTopColor: border,
       }]}
     >
       <View style={styles.row}>
@@ -48,7 +46,7 @@ export function BottomNavigation({ state, emitter, navigateToTab }: BottomTabBar
           if (!route) return null;
 
           const active = state.routes[state.index].key === route.key;
-          const color = active ? accent : inactive;
+          const color = active ? accent : textMuted;
 
           return (
             <Pressable

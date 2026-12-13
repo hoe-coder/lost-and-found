@@ -24,6 +24,7 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
+      "expo-system-ui",
       "expo-image",
       [
         "expo-splash-screen",

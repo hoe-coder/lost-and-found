@@ -5,7 +5,7 @@ node_modules/
 
 # Expo
 .DS_Store
-/.idea
+.idea
 .idea/
 .expo/
 dist/

@@ -2,34 +2,52 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import {
-  KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme,
+  KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LoadNotice } from '../../components/LoadNotice';
 import { useItemActivity } from '../../state/ItemActivity';
 import { useItemReports } from '../../state/ItemReports';
-import { getAccentColors } from '../../theme/colors';
+import { useThemeColors } from '../../theme/colors';
 import { getItemById } from '../../utils';
 
 export default function ConversationPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { reports } = useItemReports();
-  const dark = useColorScheme() === 'dark';
-  const { accent, onAccent } = getAccentColors(dark);
-  const textColor = dark ? '#F1F5F9' : '#0F172A';
-  const muted = dark ? '#CBD5E1' : '#475569';
-  const backgroundColor = dark ? '#0F172A' : '#F8FAFC';
-  const borderColor = dark ? '#475569' : '#CBD5E1';
+  const {
+    accent, onAccent, inputBackground, danger, text: textColor, textMuted: muted,
+    background: backgroundColor, border: borderColor,
+  } = useThemeColors();
   const itemId = typeof id === 'string' ? id : '';
   const item = reports.find((report) => report.id === itemId) ?? getItemById(itemId);
-  const { messages, addMessage } = useItemActivity(itemId);
+  const { messages, addMessage, loadStatus, retryLoad } = useItemActivity(itemId);
   const [draft, setDraft] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const savingRef = useRef(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const canSave = !!itemId && !!draft.trim() && (!!item || messages.length > 0);
+  const canSave = loadStatus === 'ready' && !saving && !!itemId && !!draft.trim() && (!!item || messages.length > 0);
 
   function goBack() {
     if (router.canGoBack()) router.back();
     else router.replace('/inbox');
+  }
+
+  async function saveReply() {
+    if (!canSave || savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    setSaveError('');
+    try {
+      await addMessage(draft);
+      setDraft('');
+    } catch {
+      setSaveError('Could not save your reply. Try again.');
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
   }
 
   return (
@@ -53,7 +71,8 @@ export default function ConversationPage() {
           onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
           contentContainerStyle={styles.messages}
         >
-          {messages.length === 0 && <Text style={{ color: muted }}>No messages yet.</Text>}
+          <LoadNotice resource="saved activity" status={loadStatus} onRetry={retryLoad} />
+          {loadStatus === 'ready' && messages.length === 0 && <Text style={{ color: muted }}>No messages yet.</Text>}
           {messages.map((message) => (
             <View key={message.id} style={[styles.bubble, { backgroundColor: accent }]}>
               <Text style={[styles.body, { color: onAccent }]}>{message.body}</Text>
@@ -67,13 +86,15 @@ export default function ConversationPage() {
         </ScrollView>
 
         <View style={[styles.composer, { borderColor }]}>
-          <Text style={{ color: muted }}>Messages stay in this demo session.</Text>
+          <Text style={{ color: muted }}>Messages are saved on this device.</Text>
+          {!!saveError && <Text accessibilityRole="alert" style={{ color: danger }}>{saveError}</Text>}
           <View style={styles.controls}>
             <TextInput
               accessibilityLabel="Message"
+              editable={!saving}
               placeholder="Write a message"
               placeholderTextColor={muted}
-              style={[styles.input, { color: textColor, borderColor }]}
+              style={[styles.input, { color: textColor, borderColor, backgroundColor: inputBackground }]}
               value={draft}
               onChangeText={setDraft}
               maxLength={500}
@@ -81,15 +102,12 @@ export default function ConversationPage() {
             />
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ disabled: !canSave }}
+              accessibilityState={{ disabled: !canSave, busy: saving }}
               disabled={!canSave}
-              onPress={() => {
-                addMessage(draft);
-                setDraft('');
-              }}
+              onPress={saveReply}
               style={[styles.save, { backgroundColor: accent, opacity: canSave ? 1 : 0.5 }]}
             >
-              <Text style={{ color: onAccent, fontWeight: '700' }}>Save</Text>
+              <Text style={{ color: onAccent, fontWeight: '700' }}>{saving ? 'Saving…' : 'Save'}</Text>
             </Pressable>
           </View>
         </View>

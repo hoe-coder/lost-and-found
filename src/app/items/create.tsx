@@ -1,18 +1,19 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme,
+  KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CategoryPill } from '../../components/CategoryPill';
-import { useItemReports } from '../../state/ItemReports';
+import { LoadNotice } from '../../components/LoadNotice';
+import { RadioPillGroup } from '../../components/RadioPillGroup';
+import { ReportPhotoError, useItemReports } from '../../state/ItemReports';
 import { useUserProfile } from '../../state/UserProfile';
-import { getAccentColors } from '../../theme/colors';
+import { useThemeColors } from '../../theme/colors';
 import { getFoundItemCategories, type ItemReport } from '../../utils';
 
-const categories = getFoundItemCategories();
+const categories = getFoundItemCategories().map((category) => ({ value: category, label: category }));
 const statuses = ['Lost', 'Found'] as const;
 const fields = [
   { name: 'title', required: true, label: 'Item title', placeholder: 'e.g. Blue water bottle', maxLength: 80 },
@@ -25,32 +26,44 @@ type Draft = Record<(typeof fields)[number]['name'], string>;
 
 export default function CreateItemPage() {
   const router = useRouter();
-  const { saveReport, loading } = useItemReports();
-  const { displayName, loading: loadingProfile } = useUserProfile();
-  const busy = loading || loadingProfile;
+  const { saveReport, loadStatus: reportsStatus, retryLoad: retryReports } = useItemReports();
+  const { displayName, loadStatus: profileStatus, retryLoad: retryProfile } = useUserProfile();
+  const loading = reportsStatus === 'loading' || profileStatus === 'loading';
+  const canSave = reportsStatus === 'ready' && profileStatus === 'ready';
   const [status, setStatus] = useState<ItemReport['status'] | null>(null);
   const [category, setCategory] = useState('');
   const [edits, setDraft] = useState<Partial<Draft>>({});
-  const draft: Draft = { title: '', location: '', locationDetail: '', description: '', postedBy: displayName, ...edits };
+  const draft: Draft = {
+    title: '', location: '', locationDetail: '', description: '',
+    postedBy: profileStatus === 'ready' ? displayName : '',
+    ...edits,
+  };
   const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
-  const dark = useColorScheme() === 'dark';
-  const { accent, onAccent } = getAccentColors(dark);
-  const textColor = dark ? '#F8FAFC' : '#0F172A';
-  const mutedColor = dark ? '#CBD5E1' : '#475569';
-  const surface = dark ? '#1E293B' : '#FFFFFF';
-  const border = dark ? '#475569' : '#CBD5E1';
-  const requiredMark = <Text style={{ color: dark ? '#FCA5A5' : '#B91C1C' }}>{' *'}</Text>;
+  const {
+    accent, onAccent, background, surface, inputBackground, border, danger,
+    text: textColor, textMuted: mutedColor,
+  } = useThemeColors();
+  const requiredMark = <Text style={{ color: danger }}>{' *'}</Text>;
+
+  const photoUri = photo?.uri;
+  useEffect(() => {
+    if (Platform.OS === 'web' && photoUri?.startsWith('blob:')) {
+      return () => URL.revokeObjectURL(photoUri);
+    }
+  }, [photoUri]);
 
   async function choosePhoto() {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'], quality: 0.75, base64: Platform.OS === 'web',
+        mediaTypes: ['images'], quality: 0.75,
       });
       if (!result.canceled) {
-        setPhoto(result.assets[0]);
+        const asset = result.assets[0];
+        if (!asset) return;
+        setPhoto(asset);
         setError('');
       }
     } catch {
@@ -58,8 +71,13 @@ export default function CreateItemPage() {
     }
   }
 
+  function removePhoto() {
+    setPhoto(null);
+    setError('');
+  }
+
   async function submit() {
-    if (savingRef.current || busy) return;
+    if (savingRef.current || !canSave) return;
 
     const title = draft.title.trim();
     const location = draft.location.trim();
@@ -79,8 +97,10 @@ export default function CreateItemPage() {
         locationDetail: draft.locationDetail.trim(),
       }, photo);
       router.replace({ pathname: '/items/[id]', params: { id: item.id } });
-    } catch {
-      setError('The report could not be saved. Your entries are still here. Please try again.');
+    } catch (error) {
+      setError(error instanceof ReportPhotoError
+        ? error.message
+        : 'The report could not be saved. Your entries are still here. Please try again.');
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -93,7 +113,7 @@ export default function CreateItemPage() {
   }
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: dark ? '#0F172A' : '#F8FAFC' }]}>
+    <SafeAreaView style={[styles.screen, { backgroundColor: background }]}>
       <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.heading}>
@@ -102,6 +122,9 @@ export default function CreateItemPage() {
               <Text style={[styles.buttonLabel, { color: accent }]}>Cancel</Text>
             </Pressable>
           </View>
+
+          <LoadNotice resource="saved reports" status={reportsStatus} onRetry={retryReports} />
+          <LoadNotice resource="your profile" status={profileStatus} onRetry={retryProfile} />
 
           <View style={styles.group}>
             <Text style={[styles.label, { color: textColor }]}>What happened?{requiredMark}</Text>
@@ -125,12 +148,14 @@ export default function CreateItemPage() {
           </View>
 
           <View style={styles.group}>
-            <Text accessibilityLabel="Category, required" style={[styles.label, { color: textColor }]}>Category{requiredMark}</Text>
-            <View style={styles.categories}>
-              {categories.map((option) => (
-                <CategoryPill key={option} label={option} selected={category === option} onPress={() => setCategory(option)} />
-              ))}
-            </View>
+            <Text style={[styles.label, { color: textColor }]}>Category{requiredMark}</Text>
+            <RadioPillGroup
+              label="Category, required"
+              options={categories}
+              value={category}
+              onChange={setCategory}
+              style={styles.categories}
+            />
           </View>
 
           {fields.map((field) => (
@@ -151,7 +176,7 @@ export default function CreateItemPage() {
                 style={[
                   styles.input,
                   'multiline' in field && styles.multiline,
-                  { backgroundColor: surface, borderColor: border, color: textColor },
+                  { backgroundColor: inputBackground, borderColor: border, color: textColor },
                 ]}
               />
             </View>
@@ -165,20 +190,20 @@ export default function CreateItemPage() {
                 <Text style={[styles.buttonLabel, { color: accent }]}>{photo ? 'Change photo' : 'Choose photo'}</Text>
               </Pressable>
               {photo && (
-                <Pressable accessibilityRole="button" disabled={saving} onPress={() => setPhoto(null)} style={styles.textButton}>
+                <Pressable accessibilityRole="button" disabled={saving} onPress={removePhoto} style={styles.textButton}>
                   <Text style={[styles.buttonLabel, { color: mutedColor }]}>Remove photo</Text>
                 </Pressable>
               )}
             </View>
           </View>
 
-          {!!error && <Text accessibilityRole="alert" style={{ color: dark ? '#FECACA' : '#991B1B' }}>{error}</Text>}
+          {!!error && <Text accessibilityRole="alert" style={{ color: danger }}>{error}</Text>}
           <Pressable
             accessibilityRole="button"
-            accessibilityState={{ disabled: busy || saving, busy: saving }}
-            disabled={busy || saving}
+            accessibilityState={{ disabled: !canSave || saving, busy: loading || saving }}
+            disabled={!canSave || saving}
             onPress={submit}
-            style={[styles.primary, { backgroundColor: accent, opacity: busy || saving ? 0.6 : 1 }]}
+            style={[styles.primary, { backgroundColor: accent, opacity: !canSave || saving ? 0.6 : 1 }]}
           >
             <Text style={[styles.buttonLabel, { color: onAccent }]}>{saving ? 'Saving…' : 'Save report'}</Text>
           </Pressable>

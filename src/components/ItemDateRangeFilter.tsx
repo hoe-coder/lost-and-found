@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native';
-import { getAccentColors } from '../theme/colors';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useThemeColors } from '../theme/colors';
 import type { ItemFilters } from '../utils';
 
 type DateRange = Pick<ItemFilters, 'fromDate' | 'toDate'>;
@@ -17,14 +17,16 @@ function isCalendarDate(value: string) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-export function ItemDateRangeFilter({ value, onChange }: ItemDateRangeFilterProps) {
+export function ItemDateRangeFilter(props: ItemDateRangeFilterProps) {
+  const { fromDate, toDate } = props.value;
+  return <DateRangeDraft key={JSON.stringify([fromDate ?? '', toDate ?? ''])} {...props} />;
+}
+
+function DateRangeDraft({ value, onChange }: ItemDateRangeFilterProps) {
   const [fromDate, setFromDate] = useState(value.fromDate ?? '');
   const [toDate, setToDate] = useState(value.toDate ?? '');
   const [error, setError] = useState('');
-  const dark = useColorScheme() === 'dark';
-  const { accent, onAccent } = getAccentColors(dark);
-  const textColor = dark ? '#F1F5F9' : '#0F172A';
-  const mutedColor = dark ? '#CBD5E1' : '#475569';
+  const { accent, onAccent, text: textColor, textMuted, inputBackground, border, danger } = useThemeColors();
 
   function applyRange() {
     const from = fromDate.trim();
@@ -72,14 +74,14 @@ export function ItemDateRangeFilter({ value, onChange }: ItemDateRangeFilterProp
               }}
               onSubmitEditing={applyRange}
               placeholder="YYYY-MM-DD"
-              placeholderTextColor={mutedColor}
+              placeholderTextColor={textMuted}
               value={date}
               style={[
                 styles.input,
                 {
                   color: textColor,
-                  backgroundColor: dark ? '#202020' : '#FFFFFF',
-                  borderColor: dark ? '#454545' : '#CBD5E1',
+                  backgroundColor: inputBackground,
+                  borderColor: border,
                 },
               ]}
             />
@@ -87,7 +89,7 @@ export function ItemDateRangeFilter({ value, onChange }: ItemDateRangeFilterProp
         ))}
       </View>
       {error ? (
-        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: dark ? '#FCA5A5' : '#B91C1C' }}>
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: danger }}>
           {error}
         </Text>
       ) : null}
