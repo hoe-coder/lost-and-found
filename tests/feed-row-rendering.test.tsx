@@ -25,9 +25,11 @@ const secondReport: ItemReport = { ...firstReport, id: 'local-hat', title: 'Wint
 const firstMessage = { id: 'reply-1', body: 'At the library', createdAt: firstReport.createdAt };
 const secondMessage = { id: 'reply-2', body: 'Thank you', createdAt: secondReport.createdAt };
 let mockReports: ItemReport[];
+let mockReportsStatus: 'ready' | 'error';
 let mockThreads: { itemId: string; latest: typeof firstMessage }[];
 let mockMessages: { itemId: string; message: typeof firstMessage }[];
 const mockLinkRender = jest.fn();
+const mockRetryReports = jest.fn();
 
 jest.mock('@react-native-vector-icons/ionicons', () => () => null);
 jest.mock('expo-router', () => ({
@@ -40,7 +42,11 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: ReactNode }) => children,
 }));
 jest.mock('../src/state/ItemReports', () => ({
-  useItemReports: () => ({ reports: mockReports, loadStatus: 'ready' }),
+  useItemReports: () => ({
+    reports: mockReports,
+    loadStatus: mockReportsStatus,
+    retryLoad: mockRetryReports,
+  }),
 }));
 jest.mock('../src/state/ItemActivity', () => ({
   useInboxThreads: () => ({ threads: mockThreads, loadStatus: 'ready' }),
@@ -49,12 +55,14 @@ jest.mock('../src/state/ItemActivity', () => ({
 
 beforeEach(() => {
   mockReports = [firstReport, secondReport];
+  mockReportsStatus = 'ready';
   mockThreads = [
     { itemId: firstReport.id, latest: firstMessage },
     { itemId: secondReport.id, latest: secondMessage },
   ];
   mockMessages = [{ itemId: firstReport.id, message: firstMessage }];
   mockLinkRender.mockClear();
+  mockRetryReports.mockClear();
 });
 
 afterEach(() => {
@@ -125,6 +133,23 @@ test('Inbox rerenders only the conversation with a changed preview', async () =>
 
   expect(screen.getByText('Meet by the door')).toBeOnTheScreen();
   expect(mockLinkRender.mock.calls).toEqual([[firstReport.id]]);
+});
+
+test('Inbox keeps saved conversations available when reports fail to load', async () => {
+  mockReports = [];
+  mockReportsStatus = 'error';
+  const { rerender } = await render(<InboxPage />);
+
+  expect(screen.getByRole('alert')).toHaveTextContent('Could not load saved reports.');
+  expect(screen.getAllByRole('link', { name: 'Open conversation about Item conversation' })).toHaveLength(2);
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry loading saved reports' }));
+  expect(mockRetryReports).toHaveBeenCalledTimes(1);
+
+  mockReports = [firstReport, secondReport];
+  mockReportsStatus = 'ready';
+  await rerender(<InboxPage />);
+  expect(screen.getByRole('link', { name: 'Open conversation about ' + firstReport.title })).toBeOnTheScreen();
+  expect(screen.queryByRole('alert')).toBeNull();
 });
 
 test('Notifications rerenders only the row whose item title changed', async () => {

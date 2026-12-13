@@ -1,7 +1,8 @@
+import { Image } from 'expo-image';
 import { useThemeColors } from '../theme/colors';
 import { Link } from 'expo-router';
 import { memo } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatItemAge, type ItemReport } from '../utils';
 
 export const ItemCard = memo(function ItemCard({ item, age }: { item: ItemReport; age?: string }) {

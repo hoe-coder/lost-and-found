@@ -39,7 +39,7 @@ function renderThread({ item }: ListRenderItemInfo<InboxRowData>) {
 
 export default function InboxPage() {
   const { threads, loadStatus, retryLoad } = useInboxThreads();
-  const { reports } = useItemReports();
+  const { reports, loadStatus: reportsStatus, retryLoad: retryReports } = useItemReports();
   const { accent, text: textColor, textMuted: muted, border } = useThemeColors();
   const rows = useMemo(() => threads.map(({ itemId, latest }) => {
     const report = reports.find((item) => item.id === itemId) ?? getItemById(itemId);
@@ -56,6 +56,9 @@ export default function InboxPage() {
           <Text accessibilityRole="header" style={[styles.title, { color: textColor }]}>Inbox</Text>
           <Text style={{ color: muted }}>Return messages are saved on this device.</Text>
           <LoadNotice resource="saved activity" status={loadStatus} onRetry={retryLoad} />
+          {reportsStatus === 'error' && (
+            <LoadNotice resource="saved reports" status={reportsStatus} onRetry={retryReports} />
+          )}
         </View>
       }
       ListEmptyComponent={loadStatus === 'ready' ? (

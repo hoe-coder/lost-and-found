@@ -43,10 +43,14 @@ export function getLostItems(filters?: ItemFilters): LostItem[] {
   return filterItems(lostItems, filters);
 }
 
+export function compareNewestReports(first: ItemReport, second: ItemReport): number {
+  return Date.parse(second.createdAt) - Date.parse(first.createdAt);
+}
+
 export function getReportsByUserId(userId: string, localReports: readonly ItemReport[]): ItemReport[] {
   return [...localReports, ...seedReports]
     .filter((item) => item.userId === userId)
-    .sort((first, second) => second.createdAt.localeCompare(first.createdAt));
+    .sort(compareNewestReports);
 }
 
 export function getItemById(id: string): ItemReport | undefined {

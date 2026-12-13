@@ -19,6 +19,10 @@ void SplashScreen.preventAutoHideAsync();
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   const colors = useColorScheme() === 'dark' ? themeColors.dark : themeColors.light;
 
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
+
   return (
     <ThemeColorsContext.Provider value={colors}>
       <SafeAreaProvider>

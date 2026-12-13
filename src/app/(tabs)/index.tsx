@@ -17,7 +17,7 @@ import { RadioPillGroup } from '../../components/RadioPillGroup';
 import { SearchBar } from '../../components/SearchBar';
 import { useItemReports } from '../../state/ItemReports';
 import { useThemeColors } from '../../theme/colors';
-import { filterItems, formatItemAge, getFoundItemCategories, seedReports, type ItemFilters, type ItemReport } from '../../utils';
+import { compareNewestReports, filterItems, formatItemAge, getFoundItemCategories, seedReports, type ItemFilters, type ItemReport } from '../../utils';
 
 const categories = [
   { value: '', label: 'All' },
@@ -43,7 +43,7 @@ export default function StartPage() {
   const { reports, loadStatus, retryLoad } = useItemReports();
   const { itemsByStatus, counts } = useMemo(() => {
     const all = filterItems([...reports, ...seedReports], { category, query, ...dateRange })
-      .sort((first, second) => Date.parse(second.createdAt) - Date.parse(first.createdAt));
+      .sort(compareNewestReports);
     const lost = all.filter((item) => item.status === 'Lost');
     const found = all.filter((item) => item.status === 'Found');
     return {

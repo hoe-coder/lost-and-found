@@ -3,7 +3,7 @@ import { randomUUID } from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import { createContext, useContext, type ReactNode } from 'react';
 import { Platform } from 'react-native';
-import type { ItemReport } from '../utils';
+import { compareNewestReports, type ItemReport } from '../utils';
 import { currentUser } from './currentUser';
 import { useStorageLoad, type StorageLoadStatus } from './useStorageLoad';
 
@@ -143,7 +143,7 @@ async function loadReports(): Promise<ItemReport[]> {
       console.warn('Skipping unreadable local report.', key);
     }
     return [];
-  }).sort((first, second) => second.createdAt.localeCompare(first.createdAt));
+  }).sort(compareNewestReports);
 }
 
 export function ItemReportsProvider({ children }: { children: ReactNode }) {

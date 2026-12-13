@@ -1,5 +1,11 @@
 import { describe, expect, jest, test } from '@jest/globals';
-import { filterItems, formatItemAge, formatItemDate, type ItemReport } from '../src/utils';
+import {
+  filterItems,
+  formatItemAge,
+  formatItemDate,
+  getReportsByUserId,
+  type ItemReport,
+} from '../src/utils';
 
 jest.mock('../src/utils/relativeTimeLocales', () => ({
   loadRelativeTimeLocale: () => jest.requireActual('relative-time-format/locale/fr'),
@@ -58,6 +64,19 @@ describe('filterItems', () => {
   test('returns no matches when a report has no matching search text', () => {
     expect(filterItems(reports, { query: 'backpack' })).toEqual([]);
   });
+});
+
+test('orders whole-second and fractional timestamps chronologically in My Reports', () => {
+  const wholeSecond = { ...baseReport, createdAt: '2026-12-10T00:00:00Z' };
+  const laterInSameSecond = {
+    ...baseReport,
+    id: 'later',
+    createdAt: '2026-12-10T00:00:00.001Z',
+  };
+  expect(getReportsByUserId(baseReport.userId, [wholeSecond, laterInSameSecond])).toEqual([
+    laterInSameSecond,
+    wholeSecond,
+  ]);
 });
 
 describe('formatItemAge', () => {

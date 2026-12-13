@@ -14,7 +14,7 @@ import { getItemById } from '../../utils';
 export default function ConversationPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { reports } = useItemReports();
+  const { reports, loadStatus: reportsStatus, retryLoad: retryReports } = useItemReports();
   const {
     accent, onAccent, inputBackground, danger, text: textColor, textMuted: muted,
     background: backgroundColor, border: borderColor,
@@ -71,6 +71,9 @@ export default function ConversationPage() {
           onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
           contentContainerStyle={styles.messages}
         >
+          {!item && reportsStatus === 'error' && (
+            <LoadNotice resource="saved reports" status={reportsStatus} onRetry={retryReports} />
+          )}
           <LoadNotice resource="saved activity" status={loadStatus} onRetry={retryLoad} />
           {loadStatus === 'ready' && messages.length === 0 && <Text style={{ color: muted }}>No messages yet.</Text>}
           {messages.map((message) => (
