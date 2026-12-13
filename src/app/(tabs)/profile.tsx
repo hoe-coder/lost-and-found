@@ -51,7 +51,11 @@ export default function ProfilePage() {
           <Link key={href} href={href} asChild>
             <Pressable
               accessibilityRole="link"
-              style={StyleSheet.flatten([styles.row, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: card.borderColor }])}
+              style={index === 0 ? styles.row : {
+                ...styles.row,
+                borderTopWidth: StyleSheet.hairlineWidth,
+                borderTopColor: border,
+              }}
             >
               <Ionicons name={icon} size={22} color={accent} accessible={false} />
               <Text style={[styles.label, { color }]}>{label}</Text>

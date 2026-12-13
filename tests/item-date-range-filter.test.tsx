@@ -9,6 +9,9 @@ test('preserves local edits when the parent rerenders with the same applied date
   const { rerender } = await render(
     <ItemDateRangeFilter value={appliedRange} onChange={onChange} />,
   );
+  expect(
+    screen.getByText('Filters use UTC calendar days. Item details show your local time.'),
+  ).toBeOnTheScreen();
 
   await fireEvent.changeText(screen.getByLabelText('From date'), ' 2026-12-02 ');
   await rerender(<ItemDateRangeFilter value={{ ...appliedRange }} onChange={onChange} />);

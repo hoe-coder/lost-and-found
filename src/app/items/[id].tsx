@@ -19,7 +19,7 @@ import { ItemAction } from '../../components/ItemAction';
 import { LoadNotice } from '../../components/LoadNotice';
 import { useItemReports } from '../../state/ItemReports';
 import { useItemActivity } from '../../state/ItemActivity';
-import { getItemById, type ItemReport } from '../../utils';
+import { formatItemDate, getItemById, type ItemReport } from '../../utils';
 
 export default function ItemDetailPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -66,10 +66,7 @@ function ItemDetail({ item, goBack }: { item: ItemReport; goBack: () => void }) 
   const activityDisabled = loadStatus !== 'ready' || saving;
   const messageDisabled = activityDisabled || (editingMessage && !message.trim());
   const actionLabel = item.status === 'Lost' ? 'I found this' : 'This is mine';
-  const postedAt = new Date(item.createdAt).toLocaleString(undefined, {
-    weekday: 'short', year: 'numeric', month: 'short', day: 'numeric',
-    hour: 'numeric', minute: '2-digit',
-  });
+  const postedAt = formatItemDate(item.createdAt);
 
   async function shareItem() {
     try {
@@ -180,7 +177,7 @@ function ItemDetail({ item, goBack }: { item: ItemReport; goBack: () => void }) 
                 <Text style={[styles.location, { color: text }]}>{item.location}</Text>
                 {!!item.locationDetail && <Text style={{ color: muted }}>{item.locationDetail}</Text>}
               </View>
-              <Text style={[styles.body, { color: text }]}>{postedAt}</Text>
+              <Text style={[styles.body, { color: text }]}>{postedAt} (local time)</Text>
               <Text style={[styles.body, { color: text }]}>Posted by {item.postedBy}</Text>
             </View>
 

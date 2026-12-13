@@ -28,7 +28,6 @@ export function HeaderBar({ title, onBack, action }: HeaderBarProps) {
         {
           backgroundColor: surface,
           borderBottomColor: border,
-          borderBottomWidth: 1,
         },
       ]}
     >
@@ -69,7 +68,7 @@ export function HeaderBar({ title, onBack, action }: HeaderBarProps) {
 
 const styles = StyleSheet.create({
   header: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 1,
   },
   row: {
     minHeight: 56,

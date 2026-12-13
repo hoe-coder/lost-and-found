@@ -16,6 +16,7 @@ const entries = [
 export function BottomNavigation({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const router = useRouter();
   const { accent, onAccent, textMuted, surface, border } = useThemeColors();
+  const activeRouteKey = state.routes[state.index]?.key;
 
   return (
     <SafeAreaView
@@ -45,7 +46,7 @@ export function BottomNavigation({ state, emitter, navigateToTab }: BottomTabBar
           const route = state.routes.find((candidate) => candidate.name === entry.name);
           if (!route) return null;
 
-          const active = state.routes[state.index].key === route.key;
+          const active = activeRouteKey === route.key;
           const color = active ? accent : textMuted;
 
           return (

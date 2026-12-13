@@ -33,7 +33,7 @@ export const ItemCard = memo(function ItemCard({ item, age }: { item: ItemReport
             <Pressable
               accessibilityRole="link"
               accessibilityLabel={'View ' + item.title}
-              style={StyleSheet.flatten([styles.viewButton, { backgroundColor: accent }])}
+              style={{ ...styles.viewButton, backgroundColor: accent }}
             >
               <Text style={[styles.viewLabel, { color: onAccent }]}>View</Text>
             </Pressable>

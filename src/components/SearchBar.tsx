@@ -1,5 +1,5 @@
 import { useThemeColors } from '../theme/colors';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 type SearchBarProps = {
   action?: () => void;
@@ -36,9 +36,18 @@ export function SearchBar({ action, placeholder, value, onChangeText }: SearchBa
         returnKeyType="search"
         autoCapitalize="none"
         autoCorrect={false}
-        clearButtonMode="while-editing"
         style={[styles.input, { color: text }]}
       />
+      {value.length > 0 && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+          onPress={() => onChangeText('')}
+          style={({ pressed }) => [styles.clear, pressed && { opacity: 0.6 }]}
+        >
+          <Text aria-hidden style={[styles.clearIcon, { color: hintColor }]}>×</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -55,8 +64,19 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    minWidth: 0,
     minHeight: 48,
     fontSize: 16,
+  },
+  clear: {
+    width: 44,
+    minHeight: 44,
+    marginEnd: -10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clearIcon: {
+    fontSize: 24,
   },
   icon: {
     width: 18,

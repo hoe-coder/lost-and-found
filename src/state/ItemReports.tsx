@@ -73,11 +73,17 @@ async function encodeWebPhoto(uri: string): Promise<string> {
 }
 
 function toItemReport({ photo, ...report }: StoredReport): ItemReport {
+  let image = photo ?? '';
+  if (photo && Platform.OS !== 'web') {
+    const file = new File(photoDirectory(), photo);
+    image = file.exists ? file.uri : '';
+  }
+
   return {
     ...report,
     // Older local reports were all created under the single demo profile.
     userId: report.userId ?? currentUser.id,
-    image: !photo || Platform.OS === 'web' ? photo ?? '' : new File(photoDirectory(), photo).uri,
+    image,
   };
 }
 

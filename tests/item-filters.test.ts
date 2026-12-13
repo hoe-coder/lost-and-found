@@ -1,5 +1,9 @@
-import { describe, expect, test } from '@jest/globals';
-import { filterItems, formatItemAge, type ItemReport } from '../src/utils';
+import { describe, expect, jest, test } from '@jest/globals';
+import { filterItems, formatItemAge, formatItemDate, type ItemReport } from '../src/utils';
+
+jest.mock('../src/utils/relativeTimeLocales', () => ({
+  loadRelativeTimeLocale: () => jest.requireActual('relative-time-format/locale/fr'),
+}));
 
 const baseReport: ItemReport = {
   id: 'gloves',
@@ -60,12 +64,41 @@ describe('formatItemAge', () => {
   const now = Date.parse('2026-12-13T10:00:00.000Z');
 
   test.each([
-    ['2026-12-13T10:00:00.000Z', 'Today'],
-    ['2026-12-12T10:00:00.001Z', 'Today'],
-    ['2026-12-12T10:00:00.000Z', '1 day ago'],
+    ['2026-12-13T10:00:00.000Z', 'today'],
+    ['2026-12-12T10:00:00.001Z', 'today'],
+    ['2026-12-12T10:00:00.000Z', 'yesterday'],
     ['2026-12-10T10:00:00.000Z', '3 days ago'],
-    ['2026-12-14T10:00:00.000Z', 'Today'],
+    ['2026-12-14T10:00:00.000Z', 'today'],
   ])('formats %s as %s', (createdAt, label) => {
-    expect(formatItemAge(createdAt, now)).toBe(label);
+    expect(formatItemAge(createdAt, now, 'en-US')).toBe(label);
+  });
+
+  test('uses the requested language for relative ages', () => {
+    expect(formatItemAge('2026-12-12T10:00:00.000Z', now, 'de-AT')).toBe('gestern');
+    expect(formatItemAge('2026-12-10T10:00:00.000Z', now, 'de-AT')).toBe('vor 3 Tagen');
+  });
+
+  test('uses locale data when the runtime lacks relative-time formatting', () => {
+    const original = Object.getOwnPropertyDescriptor(Intl, 'RelativeTimeFormat');
+    Object.defineProperty(Intl, 'RelativeTimeFormat', { configurable: true, value: undefined });
+    try {
+      expect(formatItemAge('2026-12-12T10:00:00.000Z', now, 'fr-CA')).toBe('hier');
+      expect(formatItemAge('2026-12-10T10:00:00.000Z', now, 'fr-CA')).toBe('il y a 3 jours');
+    } finally {
+      if (original) Object.defineProperty(Intl, 'RelativeTimeFormat', original);
+    }
+  });
+});
+
+describe('formatItemDate', () => {
+  test('uses the requested locale and displays the time and date in the local zone', () => {
+    const { createdAt } = baseReport;
+    expect(formatItemDate(createdAt, 'en-GB', 'America/Los_Angeles')).toBe(
+      'Wed, 9 Dec 2026, 16:00',
+    );
+    expect(formatItemDate(createdAt, 'de-AT', 'Europe/Vienna')).toBe('Do., 10. Dez. 2026, 1:00');
+    expect(filterItems([baseReport], { fromDate: '2026-12-10', toDate: '2026-12-10' })).toEqual([
+      baseReport,
+    ]);
   });
 });

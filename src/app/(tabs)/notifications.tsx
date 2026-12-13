@@ -31,7 +31,7 @@ const NotificationRow = memo(function NotificationRow({ title, detail, createdAt
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={label}
-        style={StyleSheet.flatten([styles.row, { backgroundColor: surface }])}
+        style={{ ...styles.row, backgroundColor: surface }}
       >
         <Ionicons name={icon} size={22} color={accent} accessible={false} />
         <View style={styles.details}>

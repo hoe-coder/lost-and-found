@@ -55,7 +55,10 @@ function DateRangeDraft({ value, onChange }: ItemDateRangeFilterProps) {
 
   return (
     <View style={styles.range}>
-      <Text style={[styles.heading, { color: textColor }]}>Date posted (UTC)</Text>
+      <Text style={[styles.heading, { color: textColor }]}>Date posted</Text>
+      <Text style={{ color: textMuted }}>
+        Filters use UTC calendar days. Item details show your local time.
+      </Text>
       <View style={styles.fields}>
         {[
           { label: 'From', date: fromDate, setDate: setFromDate },
@@ -65,7 +68,7 @@ function DateRangeDraft({ value, onChange }: ItemDateRangeFilterProps) {
             <Text style={{ color: textColor }}>{label}</Text>
             <TextInput
               accessibilityLabel={label + ' date'}
-              accessibilityHint="Optional. Use YYYY-MM-DD."
+              accessibilityHint="Optional. Enter a UTC date in YYYY-MM-DD format."
               autoCapitalize="none"
               autoCorrect={false}
               onChangeText={(text) => {

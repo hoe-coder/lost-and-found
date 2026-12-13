@@ -142,6 +142,24 @@ describe('saved reports', () => {
     expect(warn).toHaveBeenCalledTimes(5);
   });
 
+  test('keeps a native report when its saved photo file is missing', async () => {
+    const stored = {
+      ...input,
+      id: reportId,
+      createdAt: '2026-12-10T00:00:00.000Z',
+      photo: reportId + '.jpg',
+    };
+    const key = storagePrefix + reportId;
+    await AsyncStorage.setItem(key, JSON.stringify(stored));
+
+    const { result } = await renderReports();
+    await waitFor(() => expect(result.current.loadStatus).toBe('ready'));
+    expect(result.current.reports).toEqual([
+      { ...input, id: reportId, createdAt: stored.createdAt, userId: currentUser.id, image: '' },
+    ]);
+    expect(await AsyncStorage.getItem(key)).toBe(JSON.stringify(stored));
+  });
+
   test('removes a copied photo when writing the report fails', async () => {
     mockFiles.add(sourceUri);
     jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('Storage unavailable'));

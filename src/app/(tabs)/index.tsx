@@ -128,7 +128,7 @@ export default function StartPage() {
 }
 
 // Keep browser scroll gestures within the feed, including at the list boundaries.
-const webScrollBoundary = Platform.OS === 'web' ? { overscrollBehaviorY: 'none' } : undefined;
+const webScrollBoundary = Platform.OS === 'web' ? { overscrollBehaviorY: 'none' as const } : undefined;
 
 const styles = StyleSheet.create({
   screen: {

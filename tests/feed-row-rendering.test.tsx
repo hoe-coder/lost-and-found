@@ -72,16 +72,31 @@ test('opening feed filters leaves visible item cards untouched', async () => {
   expect(mockLinkRender).not.toHaveBeenCalled();
 });
 
+test('clearing the search restores matching feed items', async () => {
+  await render(<HomePage />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Item filters' }));
+  const search = screen.getByLabelText('Search items, brands, places…');
+
+  await fireEvent.changeText(search, firstReport.title);
+  expect(screen.queryByRole('link', { name: 'View ' + secondReport.title })).toBeNull();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Clear search' }));
+  expect(search).toHaveDisplayValue('');
+  expect(screen.getByRole('link', { name: 'View ' + secondReport.title })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+});
+
 test('cards refresh their age label on the next list render after a day passes', async () => {
   const createdAt = Date.parse(firstReport.createdAt);
   const clock = jest.spyOn(Date, 'now').mockReturnValue(createdAt);
+  const age = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
   await render(<HomePage />);
-  expect(screen.getAllByText('Clothing · Today')).toHaveLength(2);
+  expect(screen.getAllByText('Clothing · ' + age.format(0, 'day'))).toHaveLength(2);
 
   clock.mockReturnValue(createdAt + 86_400_000);
   await fireEvent.press(screen.getByRole('button', { name: 'Item filters' }));
 
-  expect(screen.getAllByText('Clothing · 1 day ago')).toHaveLength(2);
+  expect(screen.getAllByText('Clothing · ' + age.format(-1, 'day'))).toHaveLength(2);
 });
 
 test('adding a report keeps existing local and seed cards in My Reports memoized', async () => {

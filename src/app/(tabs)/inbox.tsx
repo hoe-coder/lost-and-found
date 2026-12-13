@@ -20,7 +20,7 @@ const InboxRow = memo(function InboxRow({ itemId, title, preview }: InboxRowData
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={'Open conversation about ' + title}
-        style={StyleSheet.flatten([styles.thread, { backgroundColor: surface }])}
+        style={{ ...styles.thread, backgroundColor: surface }}
       >
         <Ionicons name="chatbubble-outline" size={22} color={accent} accessible={false} />
         <View style={styles.summary}>

@@ -21,6 +21,9 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
+    "experiments": {
+      "typedRoutes": true
+    },
     "plugins": [
       "expo-router",
       "expo-status-bar",
@@ -42,8 +45,7 @@
           "microphonePermission": false
         }
       ],
-      "@react-native-vector-icons/ionicons",
-      "expo-font"
+      "@react-native-vector-icons/ionicons"
     ]
   }
 }
