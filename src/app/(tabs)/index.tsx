@@ -1,5 +1,5 @@
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   FlatList,
   Platform,
@@ -7,18 +7,32 @@ import {
   StyleSheet,
   Text,
   View,
-  useColorScheme,
+  type ListRenderItemInfo,
 } from 'react-native';
-import { CategoryPill } from '../../components/CategoryPill';
 import { ItemCard } from '../../components/ItemCard';
 import { ItemDateRangeFilter } from '../../components/ItemDateRangeFilter';
 import { ItemStatusFilter, type ItemStatus } from '../../components/ItemStatusFilter';
+import { LoadNotice } from '../../components/LoadNotice';
+import { RadioPillGroup } from '../../components/RadioPillGroup';
 import { SearchBar } from '../../components/SearchBar';
 import { useItemReports } from '../../state/ItemReports';
-import { getAccentColors } from '../../theme/colors';
-import { filterItems, getFoundItemCategories, getFoundItems, getLostItems, type ItemFilters, type ItemReport } from '../../utils';
+import { useThemeColors } from '../../theme/colors';
+import { compareNewestReports, filterItems, formatItemAge, getFoundItemCategories, seedReports, type ItemFilters, type ItemReport } from '../../utils';
 
-const categories = ['', ...getFoundItemCategories()];
+const categories = [
+  { value: '', label: 'All' },
+  ...getFoundItemCategories().map((category) => ({ value: category, label: category })),
+];
+
+const itemKey = (item: ItemReport) => item.id;
+
+function renderFeedItem({ item }: ListRenderItemInfo<ItemReport>) {
+  return (
+    <View style={styles.listInset}>
+      <ItemCard item={item} age={formatItemAge(item.createdAt)} />
+    </View>
+  );
+}
 
 export default function StartPage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -26,43 +40,35 @@ export default function StartPage() {
   const [category, setCategory] = useState('');
   const [dateRange, setDateRange] = useState<Pick<ItemFilters, 'fromDate' | 'toDate'>>({});
   const [status, setStatus] = useState<ItemStatus>('lost');
-  const { reports } = useItemReports();
-  const filters = { category, query, ...dateRange };
-  const local = filterItems(reports, filters);
-  const lost = [
-    ...local.filter((item) => item.status === 'Lost'),
-    ...getLostItems(filters).map<ItemReport>((item) => ({ ...item, status: 'Lost' })),
-  ];
-  const found = [
-    ...local.filter((item) => item.status === 'Found'),
-    ...getFoundItems(filters).map<ItemReport>((item) => ({ ...item, status: 'Found' })),
-  ];
-  const counts = { lost: lost.length, found: found.length, all: lost.length + found.length };
-  const itemsByStatus = {
-    lost,
-    found,
-    all: [...lost, ...found].sort((first, second) => Date.parse(second.createdAt) - Date.parse(first.createdAt)),
-  };
-  const dark = useColorScheme() === 'dark';
-  const { accent, onAccent } = getAccentColors(dark);
+  const { reports, loadStatus, retryLoad } = useItemReports();
+  const { itemsByStatus, counts } = useMemo(() => {
+    const all = filterItems([...reports, ...seedReports], { category, query, ...dateRange })
+      .sort(compareNewestReports);
+    const lost = all.filter((item) => item.status === 'Lost');
+    const found = all.filter((item) => item.status === 'Found');
+    return {
+      itemsByStatus: { lost, found, all },
+      counts: { lost: lost.length, found: found.length, all: all.length },
+    };
+  }, [reports, category, query, dateRange]);
+  const { accent, onAccent, background, surfaceAlt, text: textColor, textMuted: mutedColor } = useThemeColors();
   const filtersApplied = Boolean(query.trim() || category || dateRange.fromDate || dateRange.toDate);
-  const textColor = dark ? '#F1F5F9' : '#0F172A';
-  const mutedColor = dark ? '#CBD5E1' : '#475569';
   const items = itemsByStatus[status];
   const heading = { lost: 'Lost items', found: 'Found items', all: 'All items' }[status];
 
   return (
-    <View style={[styles.screen, { backgroundColor: dark ? '#0F172A' : '#F8FAFC' }]}>
+    <View style={[styles.screen, { backgroundColor: background }]}>
       <FlatList
         style={styles.itemList}
         data={items}
-        keyExtractor={(item) => item.id}
+        keyExtractor={itemKey}
         bounces={false}
         overScrollMode="never"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.results}
         ListHeaderComponent={
           <View style={styles.listHeader}>
+            <LoadNotice resource="saved reports" status={loadStatus} onRetry={retryLoad} />
             <View style={styles.filters}>
               <View style={styles.filterRow}>
                 <View style={styles.statusFilter}>
@@ -76,7 +82,7 @@ export default function StartPage() {
                   style={({ pressed }) => [
                     styles.filterButton,
                     {
-                      backgroundColor: filtersOpen || filtersApplied ? accent : dark ? '#202020' : '#E2E8F0',
+                      backgroundColor: filtersOpen || filtersApplied ? accent : surfaceAlt,
                       opacity: pressed ? 0.75 : 1,
                     },
                   ]}
@@ -93,16 +99,13 @@ export default function StartPage() {
               {filtersOpen && (
                 <View style={styles.filterPanel}>
                   <SearchBar placeholder="Search items, brands, places…" value={query} onChangeText={setQuery} />
-                  <View style={styles.categories}>
-                    {categories.map((option) => (
-                      <CategoryPill
-                        key={option}
-                        label={option || 'All'}
-                        selected={category === option}
-                        onPress={() => setCategory(option)}
-                      />
-                    ))}
-                  </View>
+                  <RadioPillGroup
+                    label="Category filter"
+                    options={categories}
+                    value={category}
+                    onChange={setCategory}
+                    style={styles.categories}
+                  />
                   <ItemDateRangeFilter value={dateRange} onChange={setDateRange} />
                 </View>
               )}
@@ -113,23 +116,19 @@ export default function StartPage() {
             </View>
           </View>
         }
-        ListEmptyComponent={
+        ListEmptyComponent={loadStatus === 'ready' ? (
           <Text accessibilityLiveRegion="polite" style={[styles.listInset, { color: mutedColor }]}>
             No items match your filters.
           </Text>
-        }
-        renderItem={({ item }) => (
-          <View style={styles.listInset}>
-            <ItemCard item={item} />
-          </View>
-        )}
+        ) : undefined}
+        renderItem={renderFeedItem}
       />
     </View>
   );
 }
 
 // Keep browser scroll gestures within the feed, including at the list boundaries.
-const webScrollBoundary = Platform.OS === 'web' ? { overscrollBehaviorY: 'none' } : undefined;
+const webScrollBoundary = Platform.OS === 'web' ? { overscrollBehaviorY: 'none' as const } : undefined;
 
 const styles = StyleSheet.create({
   screen: {

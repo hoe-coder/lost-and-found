@@ -1,28 +1,26 @@
-import { getAccentColors } from '../theme/colors';
+import { Image } from 'expo-image';
+import { useThemeColors } from '../theme/colors';
 import { Link } from 'expo-router';
-import { Image, Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { memo } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatItemAge, type ItemReport } from '../utils';
 
-export function ItemCard({ item }: { item: ItemReport }) {
-  const dark = useColorScheme() === 'dark';
-  const { accent, onAccent } = getAccentColors(dark);
-  const text = dark ? '#F8FAFC' : '#0F172A';
-  const muted = dark ? '#B8B8B8' : '#475569';
-  const border = dark ? '#454545' : '#CBD5E1';
+export const ItemCard = memo(function ItemCard({ item, age }: { item: ItemReport; age?: string }) {
+  const { accent, onAccent, text, textMuted: muted, border, surface, surfaceAlt } = useThemeColors();
 
   return (
-    <View style={[styles.card, { backgroundColor: dark ? '#202020' : '#FFFFFF', borderColor: border }]}>
-      <View style={styles.photo}>
+    <View style={[styles.card, { backgroundColor: surface, borderColor: border }]}>
+      <View style={[styles.photo, { backgroundColor: surfaceAlt }]}>
         {item.image
           ? <Image source={{ uri: item.image }} style={styles.image} accessible={false} />
-          : <Text style={styles.noPhoto}>No photo</Text>}
+          : <Text style={[styles.noPhoto, { color: muted }]}>No photo</Text>}
       </View>
 
       <View style={styles.details}>
         <View style={styles.metadata}>
           <Text style={[styles.badge, { color: muted, borderColor: border }]}>{item.status}</Text>
           <Text style={[styles.metaText, { color: muted }]}>
-            {item.category} · {formatItemAge(item.createdAt)}
+            {item.category} · {age ?? formatItemAge(item.createdAt)}
           </Text>
         </View>
         <Text numberOfLines={2} style={[styles.title, { color: text }]}>{item.title}</Text>
@@ -36,7 +34,7 @@ export function ItemCard({ item }: { item: ItemReport }) {
             <Pressable
               accessibilityRole="link"
               accessibilityLabel={'View ' + item.title}
-              style={StyleSheet.flatten([styles.viewButton, { backgroundColor: accent }])}
+              style={{ ...styles.viewButton, backgroundColor: accent }}
             >
               <Text style={[styles.viewLabel, { color: onAccent }]}>View</Text>
             </Pressable>
@@ -45,12 +43,12 @@ export function ItemCard({ item }: { item: ItemReport }) {
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 12, borderWidth: 1, borderRadius: 20 },
-  photo: { width: '29%', aspectRatio: 1, overflow: 'hidden', justifyContent: 'center', alignItems: 'center', borderRadius: 14, backgroundColor: '#DCE3EA' },
-  noPhoto: { color: '#475569', fontSize: 12 },
+  photo: { width: '29%', aspectRatio: 1, overflow: 'hidden', justifyContent: 'center', alignItems: 'center', borderRadius: 14 },
+  noPhoto: { fontSize: 12 },
   image: { width: '100%', height: '100%' },
   details: { flex: 1, minWidth: 0, gap: 5 },
   metadata: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },

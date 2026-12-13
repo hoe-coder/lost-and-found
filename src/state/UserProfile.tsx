@@ -1,28 +1,26 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { currentUser } from './currentUser';
+import { useStorageLoad, type StorageLoadStatus } from './useStorageLoad';
 
 type UserProfile = {
   displayName: string;
-  loading: boolean;
+  loadStatus: StorageLoadStatus;
+  retryLoad: () => void;
   saveDisplayName: (name: string) => Promise<void>;
 };
 
 const storageKey = 'campus-lost-and-found:profile:' + currentUser.id;
 const UserProfileContext = createContext<UserProfile | null>(null);
 
-export function UserProfileProvider({ children }: { children: ReactNode }) {
-  const [displayName, setDisplayName] = useState<string>(currentUser.firstName);
-  const [loading, setLoading] = useState(true);
+async function loadDisplayName() {
+  const saved = await AsyncStorage.getItem(storageKey);
+  return saved?.trim() ? saved : currentUser.firstName;
+}
 
-  useEffect(() => {
-    let active = true;
-    void AsyncStorage.getItem(storageKey).then(
-      (saved) => { if (active && saved?.trim()) setDisplayName(saved); },
-      (error: unknown) => { console.warn('Could not load the local profile.', error); },
-    ).finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
+export function UserProfileProvider({ children }: { children: ReactNode }) {
+  const { value: displayName, setValue: setDisplayName, loadStatus, retryLoad } =
+    useStorageLoad(currentUser.firstName, loadDisplayName, 'Could not load the local profile.');
 
   async function saveDisplayName(name: string) {
     const trimmed = name.trim();
@@ -32,7 +30,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <UserProfileContext.Provider value={{ displayName, loading, saveDisplayName }}>
+    <UserProfileContext.Provider value={{ displayName, loadStatus, retryLoad, saveDisplayName }}>
       {children}
     </UserProfileContext.Provider>
   );

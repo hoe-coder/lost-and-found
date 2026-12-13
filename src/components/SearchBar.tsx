@@ -1,5 +1,5 @@
-import { brandAccent, brandAccentOnDark } from '../theme/colors';
-import { StyleSheet, TextInput, View, useColorScheme } from 'react-native';
+import { useThemeColors } from '../theme/colors';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 type SearchBarProps = {
   action?: () => void;
@@ -9,16 +9,15 @@ type SearchBarProps = {
 };
 
 export function SearchBar({ action, placeholder, value, onChangeText }: SearchBarProps) {
-  const dark = useColorScheme() === 'dark';
-  const hintColor = dark ? '#A3A3A3' : '#475569';
+  const { text, textMuted: hintColor, inputBackground, border, accent } = useThemeColors();
 
   return (
     <View
       style={[
         styles.field,
         {
-          backgroundColor: dark ? '#202020' : '#FFFFFF',
-          borderColor: dark ? '#454545' : '#CBD5E1',
+          backgroundColor: inputBackground,
+          borderColor: border,
         },
       ]}
     >
@@ -30,16 +29,25 @@ export function SearchBar({ action, placeholder, value, onChangeText }: SearchBa
         accessibilityLabel={placeholder}
         placeholder={placeholder}
         placeholderTextColor={hintColor}
-        selectionColor={dark ? brandAccentOnDark : brandAccent}
+        selectionColor={accent}
         value={value}
         onChangeText={onChangeText}
         onSubmitEditing={action}
         returnKeyType="search"
         autoCapitalize="none"
         autoCorrect={false}
-        clearButtonMode="while-editing"
-        style={[styles.input, { color: dark ? '#F1F5F9' : '#0F172A' }]}
+        style={[styles.input, { color: text }]}
       />
+      {value.length > 0 && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+          onPress={() => onChangeText('')}
+          style={({ pressed }) => [styles.clear, pressed && { opacity: 0.6 }]}
+        >
+          <Text aria-hidden style={[styles.clearIcon, { color: hintColor }]}>×</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -56,8 +64,19 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    minWidth: 0,
     minHeight: 48,
     fontSize: 16,
+  },
+  clear: {
+    width: 44,
+    minHeight: 44,
+    marginEnd: -10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clearIcon: {
+    fontSize: 24,
   },
   icon: {
     width: 18,

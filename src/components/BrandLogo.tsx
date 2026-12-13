@@ -1,19 +1,19 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View, useColorScheme } from 'react-native';
-import { brandAccentOnDark } from '../theme/colors';
+import { StyleSheet, View } from 'react-native';
+import { themeColors, useThemeColors } from '../theme/colors';
 
 const logo = require('../../assets/logo.svg');
-const darkLogoColors = { '--logo-purple': brandAccentOnDark };
+const darkLogoColors = { '--logo-purple': themeColors.dark.accent };
 
 export function BrandLogo({ label }: { label?: string }) {
-  const dark = useColorScheme() === 'dark';
+  const { scheme } = useThemeColors();
 
   return (
     <View style={styles.surface}>
       <Image
         source={logo}
         contentFit="contain"
-        svgVariables={dark ? darkLogoColors : undefined}
+        svgVariables={scheme === 'dark' ? darkLogoColors : undefined}
         accessible={!!label}
         accessibilityLabel={label}
         style={styles.image}

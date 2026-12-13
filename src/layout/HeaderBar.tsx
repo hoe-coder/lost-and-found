@@ -6,10 +6,10 @@ import {
   StyleSheet,
   Text,
   View,
-  useColorScheme,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BrandLogo } from '../components/BrandLogo';
+import { useThemeColors } from '../theme/colors';
 
 type HeaderBarProps = {
   title: string;
@@ -18,8 +18,7 @@ type HeaderBarProps = {
 };
 
 export function HeaderBar({ title, onBack, action }: HeaderBarProps) {
-  const dark = useColorScheme() === 'dark';
-  const color = dark ? '#F1F5F9' : '#0F172A';
+  const { surface, border, text } = useThemeColors();
 
   return (
     <SafeAreaView
@@ -27,9 +26,8 @@ export function HeaderBar({ title, onBack, action }: HeaderBarProps) {
       style={[
         styles.header,
         {
-          backgroundColor: dark ? '#0F172A' : '#FFFFFF',
-          borderBottomColor: dark ? '#334155' : '#E2E8F0',
-          borderBottomWidth: 1,
+          backgroundColor: surface,
+          borderBottomColor: border,
         },
       ]}
     >
@@ -44,7 +42,7 @@ export function HeaderBar({ title, onBack, action }: HeaderBarProps) {
               pressed && { opacity: 0.6 },
             ]}
           >
-            <Text accessible={false} style={[styles.arrow, { color }]}>
+            <Text accessible={false} style={[styles.arrow, { color: text }]}>
               {I18nManager.isRTL ? '→' : '←'}
             </Text>
           </Pressable>
@@ -70,7 +68,7 @@ export function HeaderBar({ title, onBack, action }: HeaderBarProps) {
 
 const styles = StyleSheet.create({
   header: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 1,
   },
   row: {
     minHeight: 56,

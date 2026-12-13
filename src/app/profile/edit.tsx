@@ -1,22 +1,21 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LoadNotice } from '../../components/LoadNotice';
 import { useUserProfile } from '../../state/UserProfile';
-import { getAccentColors } from '../../theme/colors';
+import { useThemeColors } from '../../theme/colors';
 
 export default function EditProfilePage() {
   const router = useRouter();
-  const { displayName, loading, saveDisplayName } = useUserProfile();
+  const { displayName, loadStatus, retryLoad, saveDisplayName } = useUserProfile();
   const [draft, setDraft] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const savingRef = useRef(false);
-  const dark = useColorScheme() === 'dark';
-  const { accent, onAccent } = getAccentColors(dark);
-  const color = dark ? '#F1F5F9' : '#0F172A';
-  const name = draft ?? displayName;
-  const disabled = loading || saving || !name.trim();
+  const { accent, onAccent, text: color, inputBackground, border, danger } = useThemeColors();
+  const name = draft ?? (loadStatus === 'ready' ? displayName : '');
+  const disabled = loadStatus !== 'ready' || saving || !name.trim();
 
   function close() {
     if (router.canGoBack()) router.back();
@@ -50,6 +49,7 @@ export default function EditProfilePage() {
               <Text style={[styles.label, { color: accent }]}>Cancel</Text>
             </Pressable>
           </View>
+          <LoadNotice resource="your profile" status={loadStatus} onRetry={retryLoad} />
           <View style={styles.field}>
             <Text style={[styles.label, { color }]}>Display name</Text>
             <TextInput
@@ -61,14 +61,14 @@ export default function EditProfilePage() {
               onSubmitEditing={submit}
               returnKeyType="done"
               selectionColor={accent}
-              style={[styles.input, { color, backgroundColor: dark ? '#1E293B' : '#FFFFFF', borderColor: dark ? '#475569' : '#CBD5E1' }]}
+              style={[styles.input, { color, backgroundColor: inputBackground, borderColor: border }]}
               value={name}
             />
           </View>
-          {!!error && <Text accessibilityRole="alert" style={{ color: dark ? '#FECACA' : '#991B1B' }}>{error}</Text>}
+          {!!error && <Text accessibilityRole="alert" style={{ color: danger }}>{error}</Text>}
           <Pressable
             accessibilityRole="button"
-            accessibilityState={{ disabled, busy: saving }}
+            accessibilityState={{ disabled, busy: loadStatus === 'loading' || saving }}
             disabled={disabled}
             onPress={submit}
             style={[styles.button, styles.save, { backgroundColor: accent, opacity: disabled ? 0.6 : 1 }]}

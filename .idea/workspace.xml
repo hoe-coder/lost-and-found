@@ -4,11 +4,28 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="a2d46eed-5ff2-4ce0-90f8-2a738629d887" name="Changes" comment="" />
+    <list default="true" id="a2d46eed-5ff2-4ce0-90f8-2a738629d887" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app.json" beforeDir="false" afterPath="$PROJECT_DIR$/app.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/(tabs)/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/(tabs)/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/items/[id].tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/items/[id].tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/ItemDateRangeFilter.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/ItemDateRangeFilter.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/layout/BottomNavigation.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/layout/BottomNavigation.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/utils/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/utils/index.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/feed-row-rendering.test.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/tests/feed-row-rendering.test.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/item-date-range-filter.test.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/tests/item-date-range-filter.test.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/item-filters.test.ts" beforeDir="false" afterPath="$PROJECT_DIR$/tests/item-filters.test.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tsconfig.json" beforeDir="false" afterPath="$PROJECT_DIR$/tsconfig.json" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="EmbeddingIndexingInfo">
+    <option name="cachedIndexableFilesCount" value="52" />
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -27,6 +44,10 @@
             <RecentBranchesForRepo>
               <option name="branches">
                 <list>
+                  <RecentBranch>
+                    <option name="branchName" value="fix/code-review" />
+                    <option name="lastUsedInstant" value="1797157878" />
+                  </RecentBranch>
                   <RecentBranch>
                     <option name="branchName" value="fix/input-lecturer" />
                     <option name="lastUsedInstant" value="1795702910" />
@@ -60,61 +81,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.578707797944726" />
-      <entry key="MS500" value="4.529612387743391" />
-      <entry key="S2" value="8.306758972744614" />
-      <entry key="S5" value="14.07949417850785" />
-      <entry key="S10" value="19.889216792292572" />
-      <entry key="S30" value="33.535052742605544" />
-      <entry key="S60" value="56.879599519762735" />
-      <entry key="M2" value="106.27864226570745" />
-      <entry key="M5" value="189.3486043132957" />
-      <entry key="M10" value="269.28651333251463" />
-      <entry key="M15" value="339.30424221396015" />
-      <entry key="M30" value="515.5583231564265" />
-      <entry key="H1" value="769.1946304260651" />
-      <entry key="H2" value="1050.0519955733628" />
-      <entry key="H4" value="1280.6573331386494" />
-      <entry key="D1" value="1552.0432436054086" />
-      <entry key="W1" value="1608.300611816445" />
+      <entry key="MS100" value="2.0157461109806993" />
+      <entry key="MS500" value="5.383340455228221" />
+      <entry key="S2" value="7.792978411348727" />
+      <entry key="S5" value="8.48517960237801" />
+      <entry key="S10" value="8.736887766583656" />
+      <entry key="S30" value="8.91704847681304" />
+      <entry key="S60" value="9.564851573189046" />
+      <entry key="M2" value="15.117055978685453" />
+      <entry key="M5" value="33.71984253911375" />
+      <entry key="M10" value="54.72629412442526" />
+      <entry key="M15" value="84.0100173844487" />
+      <entry key="M30" value="222.2866125622029" />
+      <entry key="H1" value="517.3917863315912" />
+      <entry key="H2" value="914.1102425157495" />
+      <entry key="H4" value="1279.6687359124205" />
+      <entry key="D1" value="1748.3844384663848" />
+      <entry key="W1" value="1850.2767842638266" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="1.1264548380182134E-142" />
-      <entry key="S2" value="3.2578302095397705E-36" />
-      <entry key="S5" value="6.385154032744977E-15" />
-      <entry key="S10" value="7.990715883289142E-8" />
-      <entry key="S30" value="0.004307201899593178" />
-      <entry key="S60" value="0.06562927689444854" />
-      <entry key="M2" value="0.25621809728479145" />
-      <entry key="M5" value="0.6052908279466724" />
-      <entry key="M10" value="1.0013853494263876" />
-      <entry key="M15" value="1.4366549935494004" />
-      <entry key="M30" value="3.5945445301743435" />
-      <entry key="H1" value="9.738048866168636" />
-      <entry key="H2" value="19.016644922303737" />
-      <entry key="H4" value="27.609702851617357" />
-      <entry key="D1" value="38.3288328404446" />
-      <entry key="W1" value="40.60588961068428" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="8.464663871096631E-219" />
+      <entry key="S10" value="9.200360792434508E-110" />
+      <entry key="S30" value="4.514424013644627E-37" />
+      <entry key="S60" value="6.727639234291551E-19" />
+      <entry key="M2" value="8.49188826420797E-10" />
+      <entry key="M5" value="2.960225138975929E-4" />
+      <entry key="M10" value="0.025531028136687808" />
+      <entry key="M15" value="0.12939286077954504" />
+      <entry key="M30" value="1.0296086608453712" />
+      <entry key="H1" value="5.039150873179252" />
+      <entry key="H2" value="13.691944330148663" />
+      <entry key="H4" value="23.655932375229035" />
+      <entry key="D1" value="38.10107924103509" />
+      <entry key="W1" value="41.41778689403152" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.5225527377585366" />
-      <entry key="MS500" value="4.494780751558769" />
-      <entry key="S2" value="8.28433787894211" />
-      <entry key="S5" value="14.046006790160927" />
-      <entry key="S10" value="19.85690441163091" />
-      <entry key="S30" value="33.51571752374583" />
-      <entry key="S60" value="56.92421221407827" />
-      <entry key="M2" value="106.51655547735596" />
-      <entry key="M5" value="189.9415925084838" />
-      <entry key="M10" value="270.27915143063854" />
-      <entry key="M15" value="340.732959198476" />
-      <entry key="M30" value="519.1435528198657" />
-      <entry key="H1" value="778.9209786524655" />
-      <entry key="H2" value="1069.0577034403818" />
-      <entry key="H4" value="1308.2592541708325" />
-      <entry key="D1" value="1590.3703027920133" />
-      <entry key="W1" value="1648.9062336361758" />
+      <entry key="MS100" value="1.9663342088270914" />
+      <entry key="MS500" value="5.33336306116538" />
+      <entry key="S2" value="7.773022873443054" />
+      <entry key="S5" value="8.4763648907431" />
+      <entry key="S10" value="8.73233040825546" />
+      <entry key="S30" value="8.91549404719499" />
+      <entry key="S60" value="9.564026583543185" />
+      <entry key="M2" value="15.116442438781887" />
+      <entry key="M5" value="33.719620240279625" />
+      <entry key="M10" value="54.75127884676741" />
+      <entry key="M15" value="84.13850629594403" />
+      <entry key="M30" value="223.31350778704612" />
+      <entry key="H1" value="522.4248501561785" />
+      <entry key="H2" value="927.7942818367661" />
+      <entry key="H4" value="1303.3179800354935" />
+      <entry key="D1" value="1786.4837501434329" />
+      <entry key="W1" value="1891.6942973501243" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -134,7 +155,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "fix/code-review",
     "javascript.preferred.runtime.type.id": "node",
     "last_opened_file_path": "/opt/homebrew/var/www/lostAndFound/src/app",
     "node.js.detected.package.eslint": "true",
@@ -145,7 +166,7 @@
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "settings.editor.selected.configurable": "com.intellij.air.settings.ai.providers",
-    "ts.external.directory.path": "/Users/huseyinoner/Library/Caches/JetBrains/WebStorm2026.3/ts-go-native-preview/v7.1.0-dev.jetbrains.20261006.2/node_modules/@typescript/typescript-darwin-arm64/lib"
+    "ts.external.directory.path": "/opt/homebrew/var/www/lostAndFound/node_modules/typescript/lib"
   }
 }]]></component>
   <component name="ReactDesignerToolWindowState">
@@ -165,7 +186,7 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-56aff7b04f6f-JavaScript-WS-263.7307.348" />
+        <option value="bundled-js-predefined-d6986cc7102b-9f26556bf277-JavaScript-WS-263.8311.213" />
       </set>
     </attachedChunks>
   </component>
@@ -192,6 +213,8 @@
       <workItem from="1795700597259" duration="1949000" />
       <workItem from="1796301850353" duration="1300000" />
       <workItem from="1796304435233" duration="1295000" />
+      <workItem from="1796308098275" duration="595000" />
+      <workItem from="1797157179465" duration="4588000" />
     </task>
     <servers />
   </component>
