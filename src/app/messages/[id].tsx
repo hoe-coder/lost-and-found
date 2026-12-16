@@ -1,10 +1,10 @@
-import Ionicons from '@react-native-vector-icons/ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import {
   KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { BackButton } from '../../components/BackButton';
 import { LoadNotice } from '../../components/LoadNotice';
 import { useItemActivity } from '../../state/ItemActivity';
 import { useItemReports } from '../../state/ItemReports';
@@ -54,9 +54,7 @@ export default function ConversationPage() {
     <SafeAreaView style={[styles.screen, { backgroundColor }]}>
       <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={[styles.header, { borderColor }]}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Back to Inbox" style={styles.back} onPress={goBack}>
-            <Ionicons name="chevron-back" size={24} color={accent} accessible={false} />
-          </Pressable>
+          <BackButton onPress={goBack} />
           <View style={styles.heading}>
             <Text numberOfLines={1} accessibilityRole="header" style={[styles.title, { color: textColor }]}>
               {item?.title ?? 'Conversation'}
@@ -122,7 +120,6 @@ export default function ConversationPage() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 6, padding: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   heading: { flex: 1, gap: 3 },
   title: { fontSize: 19, fontWeight: '800' },
   messages: { padding: 16, gap: 10 },

@@ -1,13 +1,12 @@
 import { Link } from 'expo-router';
 import type { ReactNode } from 'react';
 import {
-  I18nManager,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { BackButton } from '../components/BackButton';
 import { BrandLogo } from '../components/BrandLogo';
 import { useThemeColors } from '../theme/colors';
 
@@ -18,7 +17,7 @@ type HeaderBarProps = {
 };
 
 export function HeaderBar({ title, onBack, action }: HeaderBarProps) {
-  const { surface, border, text } = useThemeColors();
+  const { surface, border } = useThemeColors();
 
   return (
     <SafeAreaView
@@ -32,21 +31,7 @@ export function HeaderBar({ title, onBack, action }: HeaderBarProps) {
       ]}
     >
       <View style={styles.row}>
-        {onBack && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-            onPress={onBack}
-            style={({ pressed }) => [
-              styles.backButton,
-              pressed && { opacity: 0.6 },
-            ]}
-          >
-            <Text accessible={false} style={[styles.arrow, { color: text }]}>
-              {I18nManager.isRTL ? '→' : '←'}
-            </Text>
-          </Pressable>
-        )}
+        {onBack && <BackButton onPress={onBack} />}
 
         <View style={styles.brand}>
           <Link href="/" asChild>
@@ -76,16 +61,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 4,
-  },
-  backButton: {
-    width: 48,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginStart: -8,
-  },
-  arrow: {
-    fontSize: 24,
   },
   brand: {
     flex: 1,

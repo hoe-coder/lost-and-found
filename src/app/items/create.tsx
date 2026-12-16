@@ -6,6 +6,7 @@ import {
   KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { BackButton } from '../../components/BackButton';
 import { LoadNotice } from '../../components/LoadNotice';
 import { RadioPillGroup } from '../../components/RadioPillGroup';
 import { ReportPhotoError, useItemReports } from '../../state/ItemReports';
@@ -117,10 +118,8 @@ export default function CreateItemPage() {
       <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.heading}>
+            <BackButton onPress={cancel} disabled={saving} />
             <Text accessibilityRole="header" style={[styles.title, { color: textColor }]}>Report an item</Text>
-            <Pressable accessibilityRole="button" disabled={saving} onPress={cancel} style={styles.textButton}>
-              <Text style={[styles.buttonLabel, { color: accent }]}>Cancel</Text>
-            </Pressable>
           </View>
 
           <LoadNotice resource="saved reports" status={reportsStatus} onRetry={retryReports} />
@@ -216,7 +215,7 @@ export default function CreateItemPage() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { width: '100%', maxWidth: 600, alignSelf: 'center', padding: 18, gap: 17 },
-  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   title: { flexShrink: 1, fontSize: 28, fontWeight: '800' },
   group: { gap: 7 },
   label: { fontSize: 15, fontWeight: '600' },

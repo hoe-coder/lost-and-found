@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ItemAction } from '../../components/ItemAction';
+import { BackButton } from '../../components/BackButton';
 import { LoadNotice } from '../../components/LoadNotice';
 import { useItemReports } from '../../state/ItemReports';
 import { useItemActivity } from '../../state/ItemActivity';
@@ -43,7 +44,7 @@ export default function ItemDetailPage() {
             Item not found
           </Text>
         ) : <LoadNotice resource="saved reports" status={loadStatus} onRetry={retryLoad} />}
-        <ItemAction label="Back to items" symbol="‹" onPress={goBack} />
+        <BackButton onPress={goBack} />
       </SafeAreaView>
     );
   }
@@ -144,7 +145,7 @@ function ItemDetail({ item, goBack }: { item: ItemReport; goBack: () => void }) 
               <Text style={[styles.noPhoto, { color: muted }]}>No photo</Text>
             )}
             <View style={styles.toolbar}>
-              <ItemAction label="Back to items" symbol="‹" onPress={goBack} />
+              <BackButton onPress={goBack} overlay />
               <View style={styles.toolbarActions}>
                 <ItemAction
                   label={activity.favorite ? 'Remove from favorites' : 'Add to favorites'}

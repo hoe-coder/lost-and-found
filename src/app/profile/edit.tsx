@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { BackButton } from '../../components/BackButton';
 import { LoadNotice } from '../../components/LoadNotice';
 import { useUserProfile } from '../../state/UserProfile';
 import { useThemeColors } from '../../theme/colors';
@@ -44,10 +45,8 @@ export default function EditProfilePage() {
       <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.heading}>
+            <BackButton onPress={close} disabled={saving} />
             <Text accessibilityRole="header" style={[styles.title, { color }]}>Edit profile</Text>
-            <Pressable accessibilityRole="button" disabled={saving} onPress={close} style={styles.button}>
-              <Text style={[styles.label, { color: accent }]}>Cancel</Text>
-            </Pressable>
           </View>
           <LoadNotice resource="your profile" status={loadStatus} onRetry={retryLoad} />
           <View style={styles.field}>
@@ -84,8 +83,8 @@ export default function EditProfilePage() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { width: '100%', maxWidth: 600, alignSelf: 'center', gap: 16, padding: 16 },
-  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  title: { fontSize: 24, fontWeight: '700' },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  title: { flexShrink: 1, fontSize: 24, fontWeight: '700' },
   field: { gap: 6 },
   label: { fontSize: 16, fontWeight: '600' },
   input: { minHeight: 48, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, fontSize: 16 },

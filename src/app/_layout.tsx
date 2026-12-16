@@ -1,4 +1,4 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useSegments, type ErrorBoundaryProps } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router, useSegments, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -49,7 +49,13 @@ export default function RootLayout() {
 }
 
 function AppNavigation() {
-  const [section] = useSegments();
+  const [section, tab] = useSegments();
+
+  function goBack() {
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  }
+
   const showHeader = section !== 'items' && section !== 'messages' && section !== 'profile';
   const { scheme, background: backgroundColor } = useThemeColors();
   const { restoring } = useThemePreference();
@@ -65,7 +71,13 @@ function AppNavigation() {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
 
       <View style={[styles.fill, { backgroundColor }]}>
-        {showHeader && <HeaderBar title="Lost&Found" action={<HeaderProfile />} />}
+        {showHeader && (
+          <HeaderBar
+            title="Lost&Found"
+            onBack={tab ? goBack : undefined}
+            action={<HeaderProfile />}
+          />
+        )}
 
         <View style={styles.fill}>
           <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
