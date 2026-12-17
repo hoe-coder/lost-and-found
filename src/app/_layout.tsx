@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { StyleSheet, View, useColorScheme } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { Onboarding, useOnboarding } from '../components/Onboarding';
 import { RetryNotice } from '../components/LoadNotice';
 import { UserInfo } from '../components/UserInfo';
 import { HeaderBar } from '../layout/HeaderBar';
@@ -59,12 +60,23 @@ function AppNavigation() {
   const showHeader = section !== 'items' && section !== 'messages' && section !== 'profile';
   const { scheme, background: backgroundColor } = useThemeColors();
   const { restoring } = useThemePreference();
+  const tour = useOnboarding();
+  const loading = restoring || tour.loading;
 
   useEffect(() => {
-    if (!restoring) SplashScreen.hide();
-  }, [restoring]);
+    if (!loading) SplashScreen.hide();
+  }, [loading]);
 
-  if (restoring) return null;
+  if (loading) return null;
+
+  if (!tour.completed) {
+    return (
+      <SafeAreaProvider>
+        <StatusBar style="light" />
+        <Onboarding onFinish={tour.finish} />
+      </SafeAreaProvider>
+    );
+  }
 
   return (
     <SafeAreaProvider>

@@ -25,6 +25,7 @@ jest.mock('expo-router', () => ({
 jest.mock('expo-splash-screen', () => ({ preventAutoHideAsync: jest.fn(), hide: jest.fn() }));
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: ({ children }: { children: ReactNode }) => children,
   SafeAreaProvider: ({ children }: { children: ReactNode }) => children,
 }));
 jest.mock('../src/state/UserProfile', () => ({
@@ -61,7 +62,7 @@ afterEach(() => {
 
 test('the first navigator renders in the restored theme before the splash screen hides', async () => {
   const { promise, resolve } = Promise.withResolvers<string | null>();
-  jest.mocked(AsyncStorage.getItem).mockReturnValueOnce(promise);
+  jest.mocked(AsyncStorage.getItem).mockResolvedValueOnce('done').mockReturnValueOnce(promise);
 
   await render(<RootLayout />);
 
@@ -156,4 +157,23 @@ test('a failed load leaves System active and Retry restores the saved preference
   );
   expect(screen.getByRole('radio', { name: 'Dark', checked: true })).toBeOnTheScreen();
   expect(screen.getByText('Active theme: dark')).toBeOnTheScreen();
+});
+
+test.each(['Skip', 'Start using Campus Lost & Found'])('%s dismisses onboarding across launches', async action => {
+  const { unmount } = await render(<RootLayout />);
+  expect(screen.getByText('Lost something? We’ll help you find it.')).toBeTruthy();
+  expect(screen.queryByTestId('root-stack')).toBeNull();
+
+  const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+  if (action === 'Start using Campus Lost & Found') {
+    await press('Next');
+    expect(screen.getByText('Found something? Pass it on.')).toBeTruthy();
+    await press('Next');
+    expect(screen.getByText('Get it back')).toBeTruthy();
+  }
+  await press(action);
+  expect(screen.getByTestId('root-stack')).toBeTruthy();
+  await unmount();
+  await render(<RootLayout />);
+  expect(screen.getByTestId('root-stack')).toBeTruthy();
 });
