@@ -177,3 +177,13 @@ test.each(['Skip', 'Start using Campus Lost & Found'])('%s dismisses onboarding 
   await render(<RootLayout />);
   expect(screen.getByTestId('root-stack')).toBeTruthy();
 });
+
+test.each(['light', 'dark'] as const)('onboarding uses the saved %s palette', async scheme => {
+  await AsyncStorage.setItem(storageKey, scheme);
+  await render(<RootLayout />);
+  const colors = themeColors[scheme];
+  expect(screen.getByRole('header')).toHaveStyle({ color: colors.text });
+  expect(screen.getByText('Skip')).toHaveStyle({ color: colors.textMuted });
+  expect(screen.getByRole('button', { name: 'Next' })).toHaveStyle({ backgroundColor: colors.accent });
+  expect(screen.getByText('Next')).toHaveStyle({ color: colors.onAccent });
+});

@@ -3,6 +3,7 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useThemeColors } from '../theme/colors';
 import { useStorageLoad } from '../state/useStorageLoad';
 
 const storageKey = 'campus-lost-and-found:onboarding';
@@ -45,37 +46,38 @@ const steps = [
 ] as const;
 
 export function Onboarding({ onFinish }: { onFinish: () => void }) {
+  const colors = useThemeColors();
   const [index, setIndex] = useState(0);
   const step = steps[index] ?? steps[0];
   const last = index === steps.length - 1;
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.page}>
         <Pressable accessibilityRole="button" onPress={onFinish} style={styles.skip}>
-          <Text style={styles.skipText}>Skip</Text>
+          <Text style={[styles.skipText, { color: colors.textMuted }]}>Skip</Text>
         </Pressable>
 
         <View style={styles.content}>
-          <View style={styles.tile}>
-            <Ionicons accessible={false} name={step.icon} size={38} color="#BEA0C7" />
+          <View style={[styles.tile, { backgroundColor: colors.surfaceAlt }]}>
+            <Ionicons accessible={false} name={step.icon} size={38} color={colors.accent} />
           </View>
-          <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.title}>
+          <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[styles.title, { color: colors.text }]}>
             {step.title}
           </Text>
-          <Text style={styles.body}>{step.body}</Text>
+          <Text style={[styles.body, { color: colors.textMuted }]}>{step.body}</Text>
         </View>
 
         <View style={styles.progress} accessible accessibilityLabel={`Step ${index + 1} of ${steps.length}`}>
           {steps.map(({ icon }, i) => (
-            <View key={icon} style={[styles.dot, i === index && styles.active]} />
+            <View key={icon} style={[styles.dot, { backgroundColor: i === index ? colors.accent : colors.border }, i === index && styles.active]} />
           ))}
         </View>
         <Pressable
           accessibilityRole="button"
           onPress={last ? onFinish : () => setIndex(index + 1)}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-          <Text style={styles.label}>{last ? 'Start using Campus Lost & Found' : 'Next'}</Text>
+          style={({ pressed }) => [styles.button, { backgroundColor: colors.accent }, pressed && styles.pressed]}>
+          <Text style={[styles.label, { color: colors.onAccent }]}>{last ? 'Start using Campus Lost & Found' : 'Next'}</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>
@@ -83,18 +85,18 @@ export function Onboarding({ onFinish }: { onFinish: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#111111' },
+  screen: { flex: 1 },
   page: { flexGrow: 1, width: '100%', maxWidth: 480, alignSelf: 'center', padding: 24 },
   skip: { alignSelf: 'flex-end', minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'flex-end' },
-  skipText: { color: '#AAAAAA', fontSize: 13, fontWeight: '600' },
+  skipText: { fontSize: 13, fontWeight: '600' },
   content: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 32 },
-  tile: { width: 96, height: 96, borderRadius: 28, backgroundColor: '#262126', alignItems: 'center', justifyContent: 'center', marginBottom: 28 },
-  title: { color: '#FFFFFF', textAlign: 'center', fontSize: 24, lineHeight: 30, fontWeight: '800', letterSpacing: -0.7 },
-  body: { color: '#A3A3A3', maxWidth: 288, textAlign: 'center', marginTop: 12, fontSize: 14, lineHeight: 23 },
+  tile: { width: 96, height: 96, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 28 },
+  title: { textAlign: 'center', fontSize: 24, lineHeight: 30, fontWeight: '800', letterSpacing: -0.7 },
+  body: { maxWidth: 288, textAlign: 'center', marginTop: 12, fontSize: 14, lineHeight: 23 },
   progress: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: 24 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#353535' },
-  active: { width: 22, backgroundColor: '#BEA0C7' },
-  button: { minHeight: 48, padding: 12, borderRadius: 40, backgroundColor: '#FAFAFA', justifyContent: 'center' },
-  label: { color: '#111111', fontSize: 14, fontWeight: '600', textAlign: 'center' },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  active: { width: 22 },
+  button: { minHeight: 48, padding: 12, borderRadius: 40, justifyContent: 'center' },
+  label: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
   pressed: { opacity: 0.75 },
 });

@@ -72,7 +72,7 @@ function AppNavigation() {
   if (!tour.completed) {
     return (
       <SafeAreaProvider>
-        <StatusBar style="light" />
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <Onboarding onFinish={tour.finish} />
       </SafeAreaProvider>
     );
